@@ -1,5 +1,5 @@
 {
- "version": "A-007",
+ "version": "A-008",
  "parametros": {
   "gameSpeed": 1,
   "waveEvery": 25,
@@ -43,6 +43,14 @@
   "bossRespawn": 240,
   "sierpeAt": 150,
   "sierpeRespawn": 180,
+  "colosoPush": 90,
+  "colosoMinion": 0.4,
+  "colosoStruct": 0.3,
+  "sierpeDmg": 0.04,
+  "sierpeAlma": 3,
+  "almaPow": 0.15,
+  "almaMs": 0.08,
+  "objWarn": 15,
   "stealOnKill": 1,
   "synergy": 1,
   "reactions": 1,
