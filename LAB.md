@@ -22,6 +22,7 @@ Para jugar: abrí `iniciar.bat` (puerto **8020**). Los otros labs siguen intacto
 | A-005 | 2026-12-08 | **Online con amigos (etapa 1, gratis)**: salas con código, el navegador del anfitrión corre la partida, los amigos se conectan desde PC o celular, los lugares libres son bots, equipos mezclados o todos contra bots. Opinión al final de cada partida y descarga de datos de todos. Ver `GUIA_ONLINE.md` | Si jugar con amigos es divertido, vale la pena invertir en servidor y en un motor grande |
 | A-006 | 2026-12-08 | **App instalable** (ícono, pantalla completa, botón «Instalar como app») · **QR en la sala** para entrar desde el celular · link con `?sala=CÓDIGO` · el juego pasó al puerto 8030 | Si entrar y jugar desde el celular es tan fácil como abrir una app, más amigos lo prueban |
 | A-007 | 2026-12-08 | **Reglas de las mecánicas acomodadas**: sinergias en 3, 6 y 9 · después del nivel 6 carta solo en niveles pares · 2 ofrendas por partida · altares y ofrendas aseguran 1 rara (no 3) · combos el doble de fuertes con espera de 6 s por enemigo · menos empuje a tu etiqueta principal · pista de evolución · 7 cartas flojas arregladas · torres 1050, núcleo 2500, muerte súbita a los 9 min | Si cada carta pesa más y las sinergias cuestan, elegir es una decisión de verdad y no un trámite |
+| A-008 | 2026-12-08 | **Objetivos del mapa con sentido**: el Coloso da legendaria + 90 s de empujón (súbditos +40 %, +30 % de daño a torres) · la Sierpe se acumula (+4 % de daño por bendición; con 3, Alma de la Sierpe: habilidades +15 % y velocidad +8 % para siempre) · altares, Sierpe y Coloso avisan 15 s antes y titilan en el minimapa · Coloso más fácil (4000 de vida, armadura 28) · bots que esperan y pelean objetivos · Modo Clásico baja a ~12 min | Si hay algo grande por qué pelear en el medio del mapa, aparecen las peleas en equipo y los momentos de tensión |
 
 Para jugar una versión vieja: `http://localhost:8020/versiones/<versión>/index.html`.
 
@@ -179,6 +180,19 @@ Evoluciones:
 | Duración | 11,6 min | 12,6 min |
 - Clásico: 14,4 min de duración media (se alargó con menos cartas); a revisar si se juega ese modo.
 - La Corona sigue sin elegirse porque el Coloso casi no se pelea: pendiente.
+
+## A-008 · Objetivos del mapa (24 partidas por modo, A-007 → A-008)
+| | Clásico A-007 | Clásico A-008 | Creación A-007 | Creación A-008 |
+|---|---|---|---|---|
+| Duración | 14.2 min | **12.1 min** | 13.3 min | **11.1 min** |
+| Colosos muertos por partida | 0.1 | **1.8** | 0.2 | **1.7** |
+| Sierpes muertas por partida | — | 1.4 | — | 1.3 |
+| Gana el que iba ganando a los 5 min | 42 % | 77 % | 78 % | **62 %** |
+| Sinergia 6 / 9 | 64 % / 13 % | 54 % / 11 % | 84 % / 25 % | 80 % / 22 % |
+
+- El Coloso ahora decide: en ~3 de cada 4 partidas gana el equipo que más Colosos mató. Probé un empujón más corto (60 s) y no cambió, porque lo toma el equipo que ya va mejor (como el Barón del LoL). Para mirar en tu prueba: ¿se siente justo o definido de antemano?
+- El Modo Clásico quedó en ~12 min sin tocar torres ni muerte súbita: lo resolvió el empujón.
+- 54 pruebas automáticas bien (4 nuevas: aviso, bendiciones, empujón e indicadores arriba).
 
 ## Publicado
 - **Frenetic Arena** en internet: https://petigrossogabrieladora-eng.github.io/frenetic-arena/ (repositorio `petigrossogabrieladora-eng/frenetic-arena`, GitHub Pages desde la rama main).
