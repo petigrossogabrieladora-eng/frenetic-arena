@@ -119,9 +119,9 @@ C('arbol', 'Árbol de la vida', '🌳', 'epica', ['vida'], '+25 % de vida y +10 
 C('primavera', 'Primavera', '🌸', 'epica', ['vida'], 'Tus curas también curan a aliados cercanos', { mod: { slot: 'all', heal: 0.2 }, stats: { healPow: 0.25 } });
 
 /* ---------------- Sin etiqueta ---------------- */
-C('fuerza', 'Fuerza', '💪', 'comun', [], '+10 % de daño', { stats: { dmg: 0.1 } });
-C('robustez', 'Robustez', '❤️', 'comun', [], '+12 % de vida', { stats: { hp: 0.12 } });
-C('concentracion', 'Concentración', '🧠', 'comun', [], '+12 % de reducción de recarga', { stats: { cdr: 0.12 } });
+C('fuerza', 'Fuerza', '💪', 'comun', [], '+14 % de daño y +4 de armadura', { stats: { dmg: 0.14, armor: 4 } });
+C('robustez', 'Robustez', '❤️', 'comun', [], '+18 % de vida y +2 de regeneración', { stats: { hp: 0.18, regen: 2 } });
+C('concentracion', 'Concentración', '🧠', 'comun', [], '+15 % de reducción de recarga y +8 % de daño de habilidades', { stats: { cdr: 0.15, abilPow: 0.08 } });
 C('botas', 'Botas', '👢', 'comun', [], '+10 % de velocidad', { stats: { ms: 0.1 } });
 C('punteria', 'Puntería', '🎯', 'comun', [], '+10 % de crítico', { stats: { crit: 0.1 } });
 C('coraza', 'Coraza', '🦺', 'comun', [], '+18 de armadura', { stats: { armor: 18 } });
@@ -164,7 +164,7 @@ const AB_CARD = [
   ['cometa', 'rara', 'Cae un cometa en la zona tras 1 s'], ['granizo', 'comun', 'Zona de granizo que ralentiza'], ['mordida', 'rara', 'Mordida: mucho más daño a enemigos con poca vida y te cura'],
   ['rayo_conc', 'rara', 'Rayo instantáneo de punta a punta'], ['torbellino', 'comun', 'Girás golpeando a todos alrededor'], ['marca_caza', 'comun', 'Marca: el objetivo recibe +25 % de daño 5 s'],
   ['dardo', 'comun', 'Dardo que envenena fuerte 5 s'], ['llamarada', 'comun', 'Llamarada en cono que quema'],
-  ['etereo', 'epica', 'Te volvés intocable 1,5 s (no te pueden apuntar)'], ['piel_piedra', 'comun', 'Escudo de piedra grande'], ['vendaje', 'comun', 'Te curás a vos mismo'],
+  ['etereo', 'rara', 'Te volvés intocable 1,5 s (no te pueden apuntar)'], ['piel_piedra', 'comun', 'Escudo de piedra grande'], ['vendaje', 'comun', 'Te curás a vos mismo'],
   ['torreta', 'rara', 'Plantás una torreta que dispara 20 s (2 cargas)'], ['lobo', 'rara', 'Invocás un lobo que te sigue y pelea 15 s'], ['esqueletos', 'rara', 'Invocás 3 esqueletos 10 s'],
 ];
 for (const [id, rar, desc, only] of AB_CARD) { const A = ABILITIES[id]; C('hab_' + id, A.name, A.icon, rar, A.tags.length ? A.tags.slice() : [], 'Habilidad: ' + desc, { grant: id }, only ? { creacion: true } : {}); }
@@ -201,7 +201,7 @@ const E = (id, name, icon, needs, tags, desc, fx) => { EVO.push({ id, needs }); 
 E('infierno', 'Infierno', '🌋', ['golpe_ardiente', 'brasas'], ['fuego'], 'Tus ataques queman el triple y +15 % de daño', { stats: { dmg: 0.15 }, onHit: [['quemar', 3, 30, 1]] });
 E('sol_negro', 'Sol negro', '🌞', ['bola_fuego', 'hoguera'], ['fuego'], 'Todas tus habilidades lanzan además una bola de fuego', { mod: { slot: 'all', extraFire: true, dmgMul: 1.15 } });
 E('cero_absoluto', 'Cero absoluto', '🥶', ['toque_frio', 'permafrost'], ['hielo'], 'Cada 3.er ataque congela 1,5 s', { every: { n: 3, status: ['congelar', 1.5, 0.8] } });
-E('tormenta_polar', 'Tormenta polar', '🌨', ['nova_helada', 'cadena_rayos'], ['hielo', 'rayo'], 'Tus rayos ralentizan y tus hielos electrizan: Superconducción a cada rato', { onHit: [['frio', 1.5, 0.3, 1], ['electrizar', 3, 0, 1]], stats: { abilPow: 0.2 } });
+E('tormenta_polar', 'Tormenta polar', '🌨', ['escarcha', 'estatica'], ['hielo', 'rayo'], 'Tus rayos ralentizan y tus hielos electrizan: Superconducción a cada rato', { onHit: [['frio', 1.5, 0.3, 1], ['electrizar', 3, 0, 1]], stats: { abilPow: 0.2 } });
 E('dios_rayo', 'Dios del rayo', '⚡', ['sobrecarga', 'estatica'], ['rayo'], 'Cada 2.º ataque lanza un rayo a 4 enemigos', { every: { n: 2, chain: 4, dmg: 60 } });
 E('sangre_eterna', 'Sangre eterna', '🧛', ['colmillo', 'vampiro'], ['sangre'], '+25 % de robo de vida en todo y +15 % de vida', { stats: { ls: 0.25, hp: 0.15 }, spellVamp: 1 });
 E('berserker', 'Berserker', '😡', ['ira', 'pacto_sangre'], ['sangre'], 'Ira doble y +30 % de velocidad de ataque', { rage: 1, stats: { as: 0.3 } });

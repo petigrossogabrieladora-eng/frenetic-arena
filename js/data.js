@@ -5,15 +5,15 @@ export const P = {
   gameSpeed: 1,
   waveEvery: 25,            // segundos entre oleadas de súbditos
   minionScale: 0.045,       // +4,5 % de vida y daño de súbditos por minuto
-  towerDmg: 75, towerRange: 8.5, towerHp: 1150, coreHp: 2600,
+  towerDmg: 75, towerRange: 8.5, towerHp: 1050, coreHp: 2500,
   heroHpLvl: 0.085, heroDmgLvl: 0.055,
   xpBase: 110, xpStep: 55, maxLevel: 15, xpRange: 13,
   goldPassive: 2.2, goldKill: 260, goldTower: 160,
   respawnBase: 6, respawnLvl: 1.6,
-  rerollCost: 45, rerollStep: 20, offerCost: 400, offerStep: 200, bountyStep: 100, bountyMax: 600, electroBonus: 0.2,
+  rerollCost: 45, rerollStep: 20, offerCost: 400, offerStep: 200, offerMax: 2, reactCd: 6, tagBias: 0.2, cardsEvenOnly: 1, evoHint: 0.3, bountyStep: 100, bountyMax: 600, electroBonus: 0.2,
   rarity: { rara: 0.26, epica: 0.09, maldita: 0.07 },   // probabilidad por opción (el resto: común)
   comeback: 1,              // 1 = el equipo que pierde recibe mejores cartas y botín por rachas
-  suddenDeath: 600,         // segundos: núcleos y torres se debilitan y las oleadas crecen
+  suddenDeath: 540,         // segundos: núcleos y torres se debilitan y las oleadas crecen
   altarRespawn: 150, bossAt: 300, bossRespawn: 240, sierpeAt: 150, sierpeRespawn: 180,
   stealOnKill: 1,           // 1 = matar a un héroe te deja robarle una carta
   synergy: 1,               // 1 = bonus por 3 y 5 cartas de la misma etiqueta
@@ -48,14 +48,14 @@ export const TEAM_NAMES = ['Azul', 'Rojo'];
 
 // Etiquetas: dan sinergias al juntar 3 y 5 cartas
 export const TAGS = {
-  fuego:   { name: 'Fuego',   icon: '🔥', color: '#f97316', s3: 'Las quemaduras duran el doble y se contagian', s5: 'Los enemigos quemados explotan al morir' },
-  hielo:   { name: 'Hielo',   icon: '❄️', color: '#38bdf8', s3: 'Tus ralentizaciones son un 50 % más fuertes', s5: 'Los enemigos congelados reciben +30 % de daño' },
-  rayo:    { name: 'Rayo',    icon: '⚡', color: '#facc15', s3: 'Cada 4.º ataque encadena un rayo a 2 enemigos', s5: 'Los rayos encadenados saltan el doble' },
-  sangre:  { name: 'Sangre',  icon: '🩸', color: '#dc2626', s3: '+10 % de robo de vida', s5: 'Rematás a los enemigos con menos del 12 % de vida' },
-  guardia: { name: 'Guardia', icon: '🛡', color: '#94a3b8', s3: 'Al usar una habilidad ganás un escudo pequeño', s5: 'Devolvés el 25 % del daño cuerpo a cuerpo que recibís' },
-  viento:  { name: 'Viento',  icon: '🌪', color: '#a3e635', s3: '+12 % de velocidad de movimiento', s5: 'Tus saltos recargan un 40 % más rápido' },
-  sombra:  { name: 'Sombra',  icon: '🌑', color: '#a78bfa', s3: 'Al matar, quedás invisible 2 segundos', s5: 'Daño crítico ×1,6 por la espalda' },
-  vida:    { name: 'Vida',    icon: '🌿', color: '#4ade80', s3: 'Regenerás vida y curás a aliados cercanos', s5: 'Una vez por vida, al morir renacés con 40 % de vida' },
+  fuego:   { name: 'Fuego',   icon: '🔥', color: '#f97316', s3: 'Las quemaduras duran el doble y se contagian', s6: 'Los enemigos quemados explotan al morir', s9: 'Tus quemaduras hacen el doble de daño' },
+  hielo:   { name: 'Hielo',   icon: '❄️', color: '#38bdf8', s3: 'Tus ralentizaciones son un 50 % más fuertes', s6: 'Los enemigos congelados reciben +30 % de daño', s9: 'Los congelados reciben +60 % de daño (en vez de 30 %)' },
+  rayo:    { name: 'Rayo',    icon: '⚡', color: '#facc15', s3: 'Cada 4.º ataque encadena un rayo a 2 enemigos', s6: 'Los rayos encadenados saltan el doble', s9: 'Cada 2.º ataque encadena un rayo (en vez de cada 4.º)' },
+  sangre:  { name: 'Sangre',  icon: '🩸', color: '#dc2626', s3: '+10 % de robo de vida', s6: 'Rematás a los enemigos con menos del 12 % de vida', s9: 'Rematás a los enemigos con menos del 20 % de vida' },
+  guardia: { name: 'Guardia', icon: '🛡', color: '#94a3b8', s3: 'Al usar una habilidad ganás un escudo pequeño', s6: 'Devolvés el 25 % del daño cuerpo a cuerpo que recibís', s9: 'Devolvés el 50 % del daño cuerpo a cuerpo' },
+  viento:  { name: 'Viento',  icon: '🌪', color: '#a3e635', s3: '+12 % de velocidad de movimiento', s6: 'Tus saltos recargan un 40 % más rápido', s9: 'Tus saltos recargan un 65 % más rápido' },
+  sombra:  { name: 'Sombra',  icon: '🌑', color: '#a78bfa', s3: 'Al matar, quedás invisible 2 segundos', s6: 'Daño crítico ×1,6 por la espalda', s9: 'Daño crítico ×2,2 por la espalda' },
+  vida:    { name: 'Vida',    icon: '🌿', color: '#4ade80', s3: 'Regenerás vida y curás a aliados cercanos', s6: 'Una vez por vida, al morir renacés con 40 % de vida', s9: 'Renacés cada 90 s con 80 % de vida' },
 };
 
 // Estados que pueden aplicar ataques y habilidades
@@ -76,15 +76,15 @@ export const STATUS = {
 
 // Reacciones: un estado + un golpe de otra etiqueta → efecto extra (combos entre héroes)
 export const REACTIONS = [
-  { a: 'frio', tag: 'rayo', name: 'Superconducción', desc: 'Ralentizado + Rayo: aturde 1,2 s' },
-  { a: 'congelar', tag: 'rayo', name: 'Superconducción', desc: 'Congelado + Rayo: aturde 1,2 s' },
-  { a: 'quemar', tag: 'hielo', name: 'Vapor', desc: 'Quemado + Hielo: estalla en 90 de daño' },
-  { a: 'frio', tag: 'fuego', name: 'Vapor', desc: 'Ralentizado + Fuego: estalla en 90 de daño' },
+  { a: 'frio', tag: 'rayo', name: 'Superconducción', desc: 'Ralentizado + Rayo: aturde 1,8 s' },
+  { a: 'congelar', tag: 'rayo', name: 'Superconducción', desc: 'Congelado + Rayo: aturde 1,8 s' },
+  { a: 'quemar', tag: 'hielo', name: 'Vapor', desc: 'Quemado + Hielo: estalla en 180 de daño' },
+  { a: 'frio', tag: 'fuego', name: 'Vapor', desc: 'Ralentizado + Fuego: estalla en 180 de daño' },
   { a: 'quemar', tag: 'viento', name: 'Incendio', desc: 'Quemado + Viento: el fuego salta a los cercanos' },
-  { a: 'sangrar', tag: 'sombra', name: 'Ejecución', desc: 'Sangrando + Sombra: +15 % de la vida que le falta' },
-  { a: 'electrizar', tag: 'hielo', name: 'Superconducción', desc: 'Electrizado + Hielo: aturde 1,2 s' },
+  { a: 'sangrar', tag: 'sombra', name: 'Ejecución', desc: 'Sangrando + Sombra: +30 % de la vida que le falta' },
+  { a: 'electrizar', tag: 'hielo', name: 'Superconducción', desc: 'Electrizado + Hielo: aturde 1,8 s' },
   { a: 'raiz', tag: 'fuego', name: 'Leña', desc: 'Enraizado + Fuego: quemadura triple' },
-  { a: 'marca', tag: 'sangre', name: 'Herida abierta', desc: 'Marcado + Sangre: sangra el doble' },
+  { a: 'marca', tag: 'sangre', name: 'Herida abierta', desc: 'Marcado + Sangre: sangra el triple' },
 ].filter(r => r.name);
 
 // Habilidades (las del arquetipo y las que dan las cartas). kind: proyectil, area, golpe, salto, escudo, buff, cura, cadena, zona, invis
@@ -129,7 +129,7 @@ export const ABILITIES = {
   huracan:    { name: 'Huracán', icon: '🌀', kind: 'zona', ult: true, dmg: 30, ratio: 0.3, cd: 60, range: 11, radius: 5.5, dur: 3, pull: true, status: [['frio', 1, 0.3]], tags: ['viento'] },
   ejecutor:   { name: 'Ejecutor', icon: '💀', kind: 'salto', ult: true, dmg: 200, ratio: 1.4, cd: 50, range: 10, radius: 1.8, execute: 0.25, tags: ['sombra'] },
   renacer:    { name: 'Gran renacer', icon: '🌸', kind: 'cura', ult: true, heal: 350, ratio: 0.6, cd: 75, radius: 14, tags: ['vida'] },
-  lluvia:     { name: 'Lluvia de flechas', icon: '🎯', kind: 'zona', ult: true, dmg: 55, ratio: 0.5, cd: 55, range: 14, radius: 5, dur: 3, tags: [] },
+  lluvia:     { name: 'Lluvia de flechas', icon: '🎯', kind: 'zona', ult: true, dmg: 70, ratio: 0.6, cd: 50, range: 14, radius: 5.5, dur: 3.5, status: [['frio', 1, 0.3]], tags: ['viento'] },
   // ——— Modo Creación: habilidades nuevas por familias ———
   // ganchos y agarres
   garfio:     { name: 'Garfio', icon: '🪝', kind: 'proyectil', dmg: 60, ratio: 0.5, cd: 13, range: 10, speed: 26, width: 0.6, pull: 'target', status: [['aturdir', 0.4]], tags: ['sombra'] },

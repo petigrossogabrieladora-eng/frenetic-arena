@@ -67,7 +67,7 @@ export function cardHTML(id, i, extra = '', owned = false) {
   const det = pv ? `<div class="ctype">${pv.type}</div>` + (pv.warn ? `<div class="cwarn">${pv.warn}</div>` : '') + (pv.lines.length ? `<div class="cdiff">${pv.lines.join('<br>')}</div>` : '') + (pv.gloss.length ? `<div class="cgl">${pv.gloss.join('<br>')}</div>` : '') : '';
   const tags = c.tags.map(t => `<span class="tg" style="background:${TAGS[t].color}">${TAGS[t].icon} ${TAGS[t].name}</span>`).join('');
   const evo = c.evolution ? `<div class="evo">EVOLUCIÓN de ${c.evolution.map(n => CARD[n].name).join(' + ')}</div>` : '';
-  const prog = UI.me ? c.tags.map(t => { const n = (UI.me.tagN[t] || 0) + 1; return n === 3 || n === 5 ? `<div class="syn">¡${TAGS[t].icon} ${n} cartas: ${n === 3 ? TAGS[t].s3 : TAGS[t].s5}!</div>` : ''; }).join('') : '';
+  const prog = UI.me ? c.tags.map(t => { const n = (UI.me.tagN[t] || 0) + 1; return [3, 6, 9].includes(n) ? `<div class="syn">¡${TAGS[t].icon} ${n} cartas: ${TAGS[t]['s' + n]}!</div>` : ''; }).join('') : '';
   const hint = UI.me ? EVOLUTIONS.filter(e => e.needs.includes(id) && !UI.me.cards.includes(e.id) && e.needs.some(n => n !== id && UI.me.cards.includes(n))).map(e => `<div class="syn">✨ Con esta se desbloquea ${UI.book.has(e.id) ? CARD[e.id].name : 'una evolución'}</div>`).join('') : '';
   return `<div class="card r-${c.rarity}" data-i="${i}" style="--rc:${r.color}"><div class="ck">${i + 1}</div><div class="ci">${c.icon}</div><div class="cn">${c.name}</div><div class="cr">${r.name}${c.team ? ' · Equipo' : ''}</div><div class="cd">${c.desc}</div>${det}${evo}${prog}${hint}<div class="tgs">${tags}</div>${extra}</div>`;
 }
@@ -87,7 +87,7 @@ function pickCard(i) {
   const id = ACT.choose(h, i); if (!id) return;
   const c = CARD[id];
   if (c.evolution || c.rarity === 'legendaria') { Snd.epic(); if (c.evolution && !UI.book.has(id)) { UI.book.add(id); saveBook(); say(`✨ ¡EVOLUCIÓN DESCUBIERTA! ${c.icon} <b>${c.name}</b>`, 'gold', 4); } } else Snd.card();
-  for (const t of c.tags) { const n = h.tagN[t]; if (n === 3 || n === 5) say(`${TAGS[t].icon} <b>${TAGS[t].name} ${n}</b>: ${n === 3 ? TAGS[t].s3 : TAGS[t].s5}`, 'syn', 4); }
+  for (const t of c.tags) { const n = h.tagN[t]; if ([3, 6, 9].includes(n)) say(`${TAGS[t].icon} <b>${TAGS[t].name} ${n}</b>: ${TAGS[t]['s' + n]}`, 'syn', 4); }
   addParticles(h.x, 1.5, h.z, 18, [tagHex(c.tags[0]), 0xffffff], { speed: 3, up: 5, life: 0.8, size: 0.12 });
   cardKey = ''; refreshDeck();
   if (UI.touch) $('cards').classList.add('min');
@@ -114,11 +114,11 @@ function updateHUD() {
     b.classList.toggle('ready', ready && !h.dead);
   }
   const atF = dist(h, FOUNTAIN[h.team]) < 9 && !h.dead;
-  const oc = offerCostOf(h); $('offerBtn').style.display = atF ? 'block' : 'none'; $('offerBtn').classList.toggle('dis', h.gold < oc); if ($('offerBtn').dataset.c != oc) { $('offerBtn').dataset.c = oc; $('offerBtn').innerHTML = `🛐 Ofrenda (${oc} 🪙) <kbd>B</kbd>`; }
+  const oc = offerCostOf(h), sinOf = (h.offers || 0) >= P.offerMax; $('offerBtn').style.display = atF ? 'block' : 'none'; $('offerBtn').classList.toggle('dis', h.gold < oc || sinOf); const ok = sinOf ? 'x' : oc; if ($('offerBtn').dataset.c != ok) { $('offerBtn').dataset.c = ok; $('offerBtn').innerHTML = sinOf ? '🛐 Ya usaste tus 2 ofrendas' : `🛐 Ofrenda ${(h.offers || 0) + 1}/${P.offerMax} (${oc} 🪙) <kbd>B</kbd>`; }
   $('dead').style.display = h.dead ? 'block' : 'none'; if (h.dead) $('dead').textContent = `Revivís en ${Math.ceil(h.respawnT)} s`;
   // sinergias
   const tn = h.tagN || {}, sk = JSON.stringify(tn);
-  if (sk !== hudKey) { hudKey = sk; $('syns').innerHTML = Object.keys(TAGS).filter(t => tn[t]).sort((a, b) => tn[b] - tn[a]).map(t => `<span class="sy ${tn[t] >= 5 ? 'l5' : tn[t] >= 3 ? 'l3' : ''}" data-t="${t}" data-x="${TAGS[t].name}: 3 → ${TAGS[t].s3} · 5 → ${TAGS[t].s5}" style="--c:${TAGS[t].color}">${TAGS[t].icon}${tn[t]}</span>`).join(''); }
+  if (sk !== hudKey) { hudKey = sk; $('syns').innerHTML = Object.keys(TAGS).filter(t => tn[t]).sort((a, b) => tn[b] - tn[a]).map(t => `<span class="sy ${tn[t] >= 9 ? 'l5 l9' : tn[t] >= 6 ? 'l5' : tn[t] >= 3 ? 'l3' : ''}" data-t="${t}" style="--c:${TAGS[t].color}">${TAGS[t].icon}${tn[t]}</span>`).join(''); }
   $('deckBtn').textContent = `🃏 Mazo (${h.cards.length})`;
   // equipos (arriba)
   const tk = heroes().map(e => e.level + ':' + (e.dead ? Math.ceil(e.respawnT) : 'v') + ':' + e.cards.length).join('|');
@@ -127,7 +127,7 @@ function updateHUD() {
 export function refreshDeck() {
   const h = UI.me; if (!h || !$('deck').classList.contains('show')) return;
   const tn = h.tagN || {};
-  $('deckBody').innerHTML = `<div class="dsyn">${Object.keys(TAGS).map(t => `<div class="dsr ${tn[t] >= 3 ? 'on' : ''}"><b style="color:${TAGS[t].color}">${TAGS[t].icon} ${TAGS[t].name} ${tn[t] || 0}</b> <span class="${tn[t] >= 3 ? 'ok' : ''}">3: ${TAGS[t].s3}</span> · <span class="${tn[t] >= 5 ? 'ok' : ''}">5: ${TAGS[t].s5}</span></div>`).join('')}</div>`
+  $('deckBody').innerHTML = `<div class="dsyn">${Object.keys(TAGS).map(t => `<div class="dsr ${tn[t] >= 3 ? 'on' : ''}"><b style="color:${TAGS[t].color}">${TAGS[t].icon} ${TAGS[t].name} ${tn[t] || 0}</b> <span class="${tn[t] >= 3 ? 'ok' : ''}">3: ${TAGS[t].s3}</span> · <span class="${tn[t] >= 6 ? 'ok' : ''}">6: ${TAGS[t].s6}</span> · <span class="${tn[t] >= 9 ? 'ok' : ''}">9: ${TAGS[t].s9}</span></div>`).join('')}</div>`
     + `<h3>Tus cartas (${h.cards.length})</h3><div class="dgrid">${h.cards.map((id, i) => cardHTML(id, i, '', true).replace('<div class="ck">' + (i + 1) + '</div>', '')).join('') || '<i>Todavía ninguna</i>'}</div>`
     + `<h3>Libro de evoluciones (${UI.book.size}/${EVOLUTIONS.length})</h3><div class="book">${EVOLUTIONS.map(e => UI.book.has(e.id) ? `<span class="bk on">${CARD[e.id].icon} ${CARD[e.id].name} = ${e.needs.map(n => CARD[n].name).join(' + ')}</span>` : `<span class="bk">❓ ??? = ${e.needs.map(n => h.cards.includes(n) ? CARD[n].name : '?').join(' + ')}</span>`).join('')}</div>`;
 }
@@ -292,7 +292,7 @@ export function initInput(hooks) {
   $('cards').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) { pickCard(+c.dataset.i); return; } if (e.target.closest('#rerollBtn')) { if (ACT.reroll(UI.me)) { cardKey = ''; Snd.card(); } else Snd.no(); } if (e.target.closest('#skipBtn')) { ACT.skip(UI.me); cardKey = ''; } if (e.target.closest('#hideBtn')) $('cards').classList.toggle('min'); });
   $('cardsMin').onclick = () => $('cards').classList.remove('min');
   $('deckBtn').onclick = toggleDeck; $('deckClose').onclick = toggleDeck;
-  const synTip = (e) => { const el = e.target.closest('.sy'); if (!el) return; const t = el.dataset.t, n = (UI.me.tagN || {})[t] || 0; showTip(`<b>${TAGS[t].icon} ${TAGS[t].name}: ${n} carta${n === 1 ? '' : 's'}</b><br><span class="${n >= 3 ? 'ok' : 'off'}">Con 3: ${TAGS[t].s3}</span><br><span class="${n >= 5 ? 'ok' : 'off'}">Con 5: ${TAGS[t].s5}</span>`, el); };
+  const synTip = (e) => { const el = e.target.closest('.sy'); if (!el) return; const t = el.dataset.t, n = (UI.me.tagN || {})[t] || 0; showTip(`<b>${TAGS[t].icon} ${TAGS[t].name}: ${n} carta${n === 1 ? '' : 's'}</b><br><span class="${n >= 3 ? 'ok' : 'off'}">Con 3: ${TAGS[t].s3}</span><br><span class="${n >= 6 ? 'ok' : 'off'}">Con 6: ${TAGS[t].s6}</span><br><span class="${n >= 9 ? 'ok' : 'off'}">Con 9: ${TAGS[t].s9}</span>`, el); };
   $('syns').addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') synTip(e); });
   $('syns').addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse') hideTip(); });
   $('syns').addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { synTip(e); setTimeout(hideTip, 2500); } });

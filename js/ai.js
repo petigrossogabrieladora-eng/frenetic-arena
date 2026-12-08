@@ -9,7 +9,8 @@ export function scoreCard(h, id) {
   const c = CARD[id], pref = h.form ? CARD[h.form].tags : ARCHETYPES[h.arch].pref, tn = h.tagN || {};
   let s = RVAL[c.rarity] || 1;
   if (c.evolution) s += 12;
-  for (const t of c.tags) { if (pref.includes(t)) s += 1.5; s += (tn[t] || 0) * (h.personality === 'coleccionista' ? 1.6 : 0.8); if ((tn[t] || 0) === 2 || (tn[t] || 0) === 4) s += 2; }
+  for (const t of c.tags) { if (pref.includes(t)) s += 1.5; s += Math.min(tn[t] || 0, 6) * (h.personality === 'coleccionista' ? 0.9 : 0.45); if ([2, 5, 8].includes(tn[t] || 0)) s += 2; }
+  if (!c.tags.length && !c.fx.grant && c.rarity !== 'legendaria') s += 1.6; // comodines sin etiqueta
   if (c.rarity === 'maldita') s += h.personality === 'loco' ? 4 : h.personality === 'agresivo' ? 1 : -1.5;
   if (c.fx.grant && c.rarity !== 'definitiva') s += h.arch === 'creado' && freeSlots(h) > 0 ? 5 : 1.2;
   if (c.team) s += h.arch === 'guardian' ? 2 : 0.3;

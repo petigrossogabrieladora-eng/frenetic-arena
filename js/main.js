@@ -12,7 +12,7 @@ import * as NETM from './net.js';
 import qrcode from '../lib/qrcode.mjs';
 const { NET } = NETM;
 
-export const VERSION = 'A-006';
+export const VERSION = 'A-007';
 const $ = (id) => document.getElementById(id);
 let acc = 0, last = performance.now(), chosen = 'guerrero', diff = 'normal', demo = true, mode = 'creacion', draftStep = -1, draftOpts = [];
 const STEP = 1 / 30;

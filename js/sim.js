@@ -234,14 +234,20 @@ export function genOptions(h, kind, tag = null) {
   const out = [], tc = h.tagN || {}, top = Object.keys(tc).sort((a, b) => tc[b] - tc[a])[0];
   let guard = 0;
   while (out.length < 3 && guard++ < 200) {
-    const rar = rollRarity(h, kind === 'altar' || kind === 'offer');
+    const rar = rollRarity(h, (kind === 'altar' || kind === 'offer') && out.length === 0);
     let pool = CARDS.filter(c => eligible(h, c) && !out.includes(c.id) && (c.rarity === rar || (rar === 'rara' && c.rarity === 'comun' && guard > 60)));
     if (tag) pool = pool.filter(c => c.tags.includes(tag));
-    else if (top && rnd() < 0.45) { const tp = pool.filter(c => c.tags.includes(top)); if (tp.length) pool = tp; }
+    else if (top && rnd() < P.tagBias) { const tp = pool.filter(c => c.tags.includes(top)); if (tp.length) pool = tp; }
     if (!pool.length) continue;
     out.push(pick(pool).id);
   }
   if (h.arch === 'creado' && freeSlots(h) > 0 && kind !== 'altar' && !out.some(id => CARD[id].fx.grant)) { const ab = CARDS.filter(c => c.fx.grant && eligible(h, c) && !out.includes(c.id) && c.rarity !== 'epica'); if (ab.length && out.length) out[(rnd() * out.length) | 0] = pick(ab).id; }
+  // pista de evolución: a veces aparece la pieza que te falta para una evolución que tenés a medias
+  if (kind !== 'altar' && kind !== 'steal' && rnd() < P.evoHint) {
+    const half = EVOLUTIONS.filter(e => !h.cards.includes(e.id) && e.needs.some(n => h.cards.includes(n)));
+    const miss = half.flatMap(e => e.needs.filter(n => !h.cards.includes(n))).filter(id => CARD[id] && eligible(h, CARD[id]) && !out.includes(id));
+    if (miss.length && out.length) out[out.length - 1] = pick(miss);
+  }
   // evolución disponible: aparece sí o sí
   const evo = EVOLUTIONS.find(e => !h.cards.includes(e.id) && e.needs.every(n => h.cards.includes(n)));
   if (evo && kind !== 'altar') out[out.length - 1] = evo.id;
@@ -277,7 +283,7 @@ export function reroll(h) {
 }
 export const rerollCost = (h) => P.rerollCost + P.rerollStep * h.rerolls;
 export function offerCostOf(h) { return P.offerCost + P.offerStep * (h.offers || 0); }
-export function buyOffer(h) { const F = FOUNTAIN[h.team], cost = offerCostOf(h); if (dist(h, F) > 9 || h.gold < cost || h.dead) return false; h.gold -= cost; h.offers = (h.offers || 0) + 1; queueChoice(h, 'offer'); emit('offer', { hero: h.id }); return true; }
+export function buyOffer(h) { const F = FOUNTAIN[h.team], cost = offerCostOf(h); if (dist(h, F) > 9 || h.gold < cost || h.dead || (h.offers || 0) >= P.offerMax) return false; h.gold -= cost; h.offers = (h.offers || 0) + 1; queueChoice(h, 'offer'); emit('offer', { hero: h.id }); return true; }
 
 /* ---------------- Daño, estados y reacciones ---------------- */
 export function heal(h, amount, src = h) { if (h.dead) return 0; const a = Math.min(h.maxHp - h.hp, amount * (1 + (src.healPow || 0))); h.hp += a; return a; }
@@ -289,6 +295,7 @@ export function applyStatus(src, t, id, dur, power = 0, hitTags = []) {
   if (['aturdir', 'raiz', 'silencio', 'miedo', 'provocar'].includes(id) && t.fx) dur *= 1 - clamp(t.fx.tenacity, 0, 0.7);
   if (src && src.kind === 'hero') {
     if (id === 'quemar' && syn(src, 'fuego', 3)) dur *= 2;
+    if (id === 'quemar' && syn(src, 'fuego', 9)) power *= 2;
     if (id === 'quemar' && src.fx && src.fx.burnHeal) t.burnHealer = src.id;
   }
   const cur = t.statuses[id];
@@ -302,14 +309,15 @@ function react(src, t, tags) {
   let extra = 0;
   for (const r of REACTIONS) {
     if (!t.statuses[r.a] || !tags.includes(r.tag)) continue;
+    t.reactCd = t.reactCd || {}; if ((t.reactCd[r.name] || 0) > G.time) continue; t.reactCd[r.name] = G.time + P.reactCd;
     G.stats.reactions[r.name] = (G.stats.reactions[r.name] || 0) + 1;
     emit('reaction', { name: r.name, x: t.x, z: t.z, team: src.team });
-    if (r.name === 'Superconducción') { delete t.statuses[r.a]; applyStatus(src, t, 'aturdir', 1.2); }
-    else if (r.name === 'Vapor') { delete t.statuses[r.a]; extra += 90; }
+    if (r.name === 'Superconducción') { delete t.statuses[r.a]; applyStatus(src, t, 'aturdir', 1.8); }
+    else if (r.name === 'Vapor') { delete t.statuses[r.a]; extra += 180; }
     else if (r.name === 'Incendio') { for (const e of enemiesNear(src, t.x, t.z, 4)) if (e !== t) applyStatus(src, e, 'quemar', 3, t.statuses.quemar.power); }
-    else if (r.name === 'Ejecución') extra += (t.maxHp - t.hp) * 0.15;
+    else if (r.name === 'Ejecución') extra += (t.maxHp - t.hp) * 0.3;
     else if (r.name === 'Leña') { t.statuses.quemar = t.statuses.quemar || { t: 3, power: 15, src: src.id }; t.statuses.quemar.power *= 3; }
-    else if (r.name === 'Herida abierta') { if (t.statuses.sangrar) t.statuses.sangrar.power *= 2; }
+    else if (r.name === 'Herida abierta') { if (t.statuses.sangrar) t.statuses.sangrar.power *= 3; }
     break;
   }
   return extra;
@@ -324,7 +332,7 @@ export function damage(src, t, amount, o = {}) {
   let a = amount;
   const S = src && src.kind === 'hero' ? src : null;
   if (S) {
-    if (o.basic && rnd() < (o.crit ?? 0)) { let cm = 1.75 + S.fx.critMul; if (syn(S, 'sombra', 5) && behind(S, t)) cm *= 1.6; a *= cm; o.didCrit = true; }
+    if (o.basic && rnd() < (o.crit ?? 0)) { let cm = 1.75 + S.fx.critMul; if (syn(S, 'sombra', 6) && behind(S, t)) cm *= syn(S, 'sombra', 9) ? 2.2 : 1.6; a *= cm; o.didCrit = true; }
     for (const k in S.fx.vsStatus) if (k === 'any' ? Object.keys(t.statuses).length : t.statuses[k]) a *= 1 + S.fx.vsStatus[k];
     if (o.execMul && t.hp / t.maxHp < 0.4) a *= o.execMul;
     if (S.fx.execBonus && t.hp / t.maxHp < 0.4) a *= 1 + S.fx.execBonus;
@@ -336,7 +344,7 @@ export function damage(src, t, amount, o = {}) {
   if (src && src.kind === 'minion' && isStruct) a *= MINIONS[src.type].structMul || 1;
   if (t.statuses.marca) a *= 1 + t.statuses.marca.power;
   if (t.statuses.electrizar && o.tags && o.tags.includes('rayo')) a *= 1 + P.electroBonus; // Electrizado: más daño de Rayo
-  if ((t.statuses.congelar) && S && syn(S, 'hielo', 5)) a *= 1.3;
+  if ((t.statuses.congelar) && S && syn(S, 'hielo', 6)) a *= syn(S, 'hielo', 9) ? 1.6 : 1.3;
   if (t.kind === 'hero') a *= 1 + (t.dmgTaken || 0);
   if (isStruct && G.sudden) a *= 1.6;
   a *= armorMul(t.kind === 'hero' ? effStats(t).armor : t.armor);
@@ -350,9 +358,9 @@ export function damage(src, t, amount, o = {}) {
   if (S && a > 0) { const st = effStats(S); const ls = o.basic ? st.ls : st.ls * S.fx.spellVamp; if (ls > 0) heal(S, a * ls, S); if (o.healPct) heal(S, a * o.healPct, S); }
   // espinas
   if (t.kind === 'hero' && src && o.basic && !o.ranged) for (const tr of t.fx.triggers) if (tr.on === 'hitTaken' && tr.thorns) damage(t, src, tr.thorns, {});
-  if (t.kind === 'hero' && src && o.basic && !o.ranged && syn(t, 'guardia', 5)) damage(t, src, a * 0.25, {});
+  if (t.kind === 'hero' && src && o.basic && !o.ranged && syn(t, 'guardia', 6)) damage(t, src, a * (syn(t, 'guardia', 9) ? 0.5 : 0.25), {});
   // remate (Sangre 5)
-  if (S && !t.dead && t.hp > 0 && t.hp / t.maxHp < 0.12 && syn(S, 'sangre', 5) && !isStruct && !t.boss) t.hp = 0;
+  if (S && !t.dead && t.hp > 0 && t.hp / t.maxHp < (syn(S, 'sangre', 9) ? 0.2 : 0.12) && syn(S, 'sangre', 6) && !isStruct && !t.boss) t.hp = 0;
   // vida baja: disparadores
   if (t.kind === 'hero' && t.hp > 0 && t.hp / t.maxHp < 0.3) trigger(t, 'lowhp');
   if (t.hp <= 0) kill(t, src);
@@ -384,7 +392,7 @@ function kill(t, src) {
   const S = src && src.kind === 'hero' ? src : null;
   emit('death', { x: t.x, z: t.z, team: t.team, kind: t.kind, id: t.id, boss: !!t.boss });
   // Fuego 5: los quemados explotan
-  if (t.statuses.quemar) { const b = G.byId.get(t.statuses.quemar.src); if (b && b.kind === 'hero' && syn(b, 'fuego', 5)) { for (const e of enemiesNear(b, t.x, t.z, 3.5)) damage(b, e, 70, { ability: true, tags: ['fuego'] }); emit('boom', { x: t.x, z: t.z, r: 3.5, color: 0xf97316 }); } }
+  if (t.statuses.quemar) { const b = G.byId.get(t.statuses.quemar.src); if (b && b.kind === 'hero' && syn(b, 'fuego', 6)) { for (const e of enemiesNear(b, t.x, t.z, 3.5)) damage(b, e, 70, { ability: true, tags: ['fuego'] }); emit('boom', { x: t.x, z: t.z, r: 3.5, color: 0xf97316 }); } }
   if (t.kind === 'hero') return heroDies(t, src);
   G.byId.delete(t.id); const i = G.ents.indexOf(t); if (i >= 0) G.ents.splice(i, 1);
   if (t.kind === 'minion' && t.summon) { /* invocación: sin recompensa */ }
@@ -420,13 +428,14 @@ export function giveXp(h, v) {
   while (h.level < P.maxLevel && h.xp >= xpNeed(h.level)) {
     h.xp -= xpNeed(h.level); h.level++; rebuild(h); h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.1);
     emit('level', { hero: h.id, level: h.level });
-    queueChoice(h, h.level === 6 ? 'ult' : 'level');
+    if (h.level === 6) queueChoice(h, 'ult');
+    else if (h.level < 6 || h.level % 2 === 0 || !P.cardsEvenOnly) queueChoice(h, 'level');
   }
 }
 function heroDies(t, src) {
   t.deaths++; t.streak = 0; t.dead = true;
   // Vida 5: renace una vez cada 3 minutos
-  if (syn(t, 'vida', 5) && G.time > t.reviveT) { t.reviveT = G.time + 180; t.dead = false; t.hp = t.maxHp * 0.4; emit('revive', { x: t.x, z: t.z }); return; }
+  if (syn(t, 'vida', 6) && G.time > t.reviveT) { const v9 = syn(t, 'vida', 9); t.reviveT = G.time + (v9 ? 90 : 180); t.dead = false; t.hp = t.maxHp * (v9 ? 0.8 : 0.4); emit('revive', { x: t.x, z: t.z }); return; }
   t.respawnT = (P.respawnBase + P.respawnLvl * t.level) * (G.sudden ? 1.3 : 1);
   t.statuses = {}; t.shield = 0; t.buffs = []; t.dash = null; t.order = { type: 'idle' };
   const killer = src && src.kind === 'hero' ? src : null;
@@ -467,7 +476,7 @@ export function cast(h, k, x, z, target = null) {
   if (M.echo && (!h.fx.echoCd || h.echoT <= 0)) { if (h.fx.echoCd) h.echoT = h.fx.echoCd; const p = M.echo; G.delayed.push({ t: 0.45, f: () => { if (!h.dead) doCast(h, D, { ...M, echo: 0 }, dmg * p, x, z, dx / l, dz / l, tags, status, target, p); } }); }
   if (M.extraFire && D.id !== 'bolafuego') { const B = ABILITIES.bolafuego; doCast(h, { ...B, id: 'bolafuego' }, { pierce: false, explode: 2.6, addStatus: [], count: 0, bounce: 0, split: 0, widthMul: 1, rangeMul: 1, radiusMul: 1 }, ((B.dmg + B.ratio * st.dmg) * 0.6), x, z, dx / l, dz / l, ['fuego'], B.status, null, 0.6); }
   a.charges--; const cdr = 1 - h.cdr;
-  let cd = D.cd * cdr * M.cdMul; if (D.kind === 'salto' && syn(h, 'viento', 5)) cd *= 0.6;
+  let cd = D.cd * cdr * M.cdMul; if (D.kind === 'salto' && syn(h, 'viento', 6)) cd *= syn(h, 'viento', 9) ? 0.35 : 0.6;
   if (a.cd <= 0) a.cd = cd; a.fullCd = cd;
   if (M.shieldOnCast) giveShield(h, M.shieldOnCast * (1 + h.healPow), 3);
   if (syn(h, 'guardia', 3)) giveShield(h, 40 + h.maxHp * 0.04, 3);
@@ -630,9 +639,9 @@ function basicHit(h, t, ranged = false) {
   for (const ev of h.fx.every) if (h.atkCount % ev.n === 0) {
     if (ev.bonus && !t.dead) damage(h, t, ev.bonus + st.dmg * (ev.ratio || 0), { ability: true, tags: [] });
     if (ev.status && !t.dead) applyStatus(h, t, ev.status[0], ev.status[1], ev.status[2] || 0, [STATUS[ev.status[0]].tag]);
-    if (ev.chain) chain(h, t, ev.chain * (syn(h, 'rayo', 5) ? 2 : 1), ev.dmg + st.dmg * 0.3);
+    if (ev.chain) chain(h, t, ev.chain * (syn(h, 'rayo', 6) ? 2 : 1), ev.dmg + st.dmg * 0.3);
   }
-  if (syn(h, 'rayo', 3) && h.atkCount % 4 === 0) chain(h, t, syn(h, 'rayo', 5) ? 4 : 2, 30 + st.dmg * 0.3);
+  if (syn(h, 'rayo', 3) && h.atkCount % (syn(h, 'rayo', 9) ? 2 : 4) === 0) chain(h, t, syn(h, 'rayo', 6) ? 4 : 2, 30 + st.dmg * 0.3);
 }
 function chain(h, from, n, dmg) {
   const hit = new Set([from.id]); let prev = from;
