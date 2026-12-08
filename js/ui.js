@@ -1,5 +1,5 @@
 // Arena de Cartas · interfaz y controles (PC y celular)
-import { P, W, H, LANES, TAGS, TEAM_CSS, RARITY, ARCHETYPES, STATUS } from './data.js';
+import { P, W, H, LANES, TAGS, TEAM_CSS, RARITY, ARCHETYPES, STATUS, PITS } from './data.js';
 import { CARD, EVOLUTIONS } from './cards.js';
 import { G, dist, cast, abilReady, orderMove, orderAttack, orderAMove, orderStop, currentChoice, choose, reroll, rerollCost, buyOffer, offerCostOf, FOUNTAIN, xpNeed, effStats, heroes, enemiesNear, autoTarget, structVulnerable, skipChoice } from './sim.js';
 import { R, toScreen, toGround, addParticles, addFx, addBolt, tagHex } from './render.js';
@@ -94,11 +94,21 @@ function pickCard(i) {
 }
 
 /* ---------------- HUD ---------------- */
+// estado de los objetivos: empujón del Coloso y bendiciones de la Sierpe de cada equipo
+function objBadges(my) {
+  let out = '';
+  for (const T of G.teams) {
+    const mine = T.team === my, col = TEAM_CSS[T.team];
+    if (T.push > 0) out += ` <span class="ob" style="border-color:${col}" title="${mine ? 'Tu equipo' : 'El rival'} tiene el empujón del Coloso: súbditos +${Math.round(P.colosoMinion * 100)} % y +${Math.round(P.colosoStruct * 100)} % de daño a torres">🗿 ${Math.ceil(T.push)}s</span>`;
+    if (T.sierpe > 0) out += ` <span class="ob${T.sierpe >= P.sierpeAlma ? ' alma' : ''}" style="border-color:${col}" title="${mine ? 'Tu equipo' : 'El rival'}: ${T.sierpe} bendición(es) de la Sierpe = +${Math.round(T.sierpe * P.sierpeDmg * 100)} % daño${T.sierpe >= P.sierpeAlma ? ` · Alma de la Sierpe: habilidades +${Math.round(P.almaPow * 100)} % y velocidad +${Math.round(P.almaMs * 100)} %` : ` · con ${P.sierpeAlma} ganan el Alma`}">🐉${T.sierpe >= P.sierpeAlma ? '✦' : '×' + T.sierpe}</span>`;
+  }
+  return out;
+}
 let hudKey = '', deckKey = '';
 function updateHUD() {
   const h = UI.me; if (!h) return;
   const t = Math.floor(G.time);
-  $('score').innerHTML = `<b style="color:${TEAM_CSS[0]}">${G.teams[0].kills}</b> ⚔ <b style="color:${TEAM_CSS[1]}">${G.teams[1].kills}</b> <span class="clock">${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</span>${G.sudden ? ' <span class="sd">MUERTE SÚBITA</span>' : ''}`;
+  $('score').innerHTML = `<b style="color:${TEAM_CSS[0]}">${G.teams[0].kills}</b> ⚔ <b style="color:${TEAM_CSS[1]}">${G.teams[1].kills}</b> <span class="clock">${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</span>${G.sudden ? ' <span class="sd">MUERTE SÚBITA</span>' : ''}${objBadges(h.team)}`;
   const st = h.netSt || effStats(h);
   $('hpFill').style.width = (h.hp / h.maxHp * 100) + '%'; $('hpTxt').textContent = `${Math.ceil(h.hp)} / ${h.maxHp}`;
   $('shFill').style.width = Math.min(100, h.shield / h.maxHp * 100) + '%';
@@ -147,6 +157,11 @@ function drawMini() {
     else if (e.kind === 'neutral') { if (e.sierpe) g.fillStyle = TAGS[e.tag].color; g.beginPath(); g.arc(x, y, e.boss || e.sierpe ? 6 : 2.5, 0, 7); g.fill(); }
     else g.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
   }
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 150);
+  const ring = (x, z, col) => { g.strokeStyle = col; g.globalAlpha = 0.4 + 0.6 * pulse; g.lineWidth = 2; g.beginPath(); g.arc((x + W) * kx, (z + H) * kz, 7 + 3 * pulse, 0, 7); g.stroke(); g.globalAlpha = 1; };
+  if (G.warned && G.warned.boss && !G.boss) ring(PITS.coloso.x, PITS.coloso.z, '#fbbf24');
+  if (G.warned && G.warned.sierpe && !G.sierpe) ring(PITS.sierpe.x, PITS.sierpe.z, '#c084fc');
+  for (const a of G.altars) if (a.state === 'cooldown' && a.warned) ring(a.x, a.z, '#fff');
   for (const a of G.altars) { g.fillStyle = a.state === 'open' ? TAGS[a.tag].color : a.state === 'guarded' ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo((a.x + W) * kx, (a.z + H) * kz - 5); g.lineTo((a.x + W) * kx + 4, (a.z + H) * kz); g.lineTo((a.x + W) * kx, (a.z + H) * kz + 5); g.lineTo((a.x + W) * kx - 4, (a.z + H) * kz); g.fill(); }
 }
 function miniToWorld(ev) { const c = $('mini'), r = c.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 2 * W - W, (ev.clientY - r.top) / r.height * 2 * H - H]; }
@@ -205,10 +220,13 @@ export function handleEvents() {
       case 'altarOpen': if (me) say(`💎 Un altar de ${TAGS[G.altars[ev.altar].tag].icon} ${TAGS[G.altars[ev.altar].tag].name} quedó libre: pisalo para tomar su carta`, '', 3); break;
       case 'altarTaken': { const h = G.byId.get(ev.hero); if (me && h) say(h === me ? `💎 ¡Tomaste el altar de ${TAGS[ev.tag].icon}!` : `💎 ${h.team === me.team ? 'Un aliado' : 'Un rival'} tomó el altar de ${TAGS[ev.tag].icon}`, h.team === me.team ? 'good' : 'bad'); break; }
       case 'sierpe': say(`🐉 Apareció la Sierpe de ${TAGS[ev.tag].icon} ${TAGS[ev.tag].name} en el río de abajo: carta rara para todo el equipo que la mate`, 'gold', 4); break;
-      case 'sierpeDown': say(ev.team === (me ? me.team : 0) ? `🐉 ¡Tu equipo mató a la Sierpe! Carta de ${TAGS[ev.tag].icon} para todos` : '🐉 El rival mató a la Sierpe', ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 3.5); break;
+      case 'sierpeDown': say(ev.team === (me ? me.team : 0) ? `🐉 ¡Tu equipo mató a la Sierpe! Carta de ${TAGS[ev.tag].icon} para todos y bendición ${ev.n || 1}/${P.sierpeAlma} (+${Math.round(P.sierpeDmg * 100)} % daño)` : `🐉 El rival mató a la Sierpe (${ev.n || 1}/${P.sierpeAlma})`, ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 3.5); break;
+      case 'soon': if (me) { const what = ev.what === 'boss' ? '🗿 El Coloso aparece' : ev.what === 'sierpe' ? '🐉 La Sierpe aparece' : '💎 Un altar vuelve'; say(`⏳ ${what} en ${P.objWarn} segundos (mirá el minimapa)`, '', 3); Snd.tone(660, 0.12, 'triangle', 0.04); } break;
+      case 'alma': say(ev.team === (me ? me.team : 0) ? `🐉✦ ¡ALMA DE LA SIERPE! Tu equipo gana +${Math.round(P.almaPow * 100)} % de poder de habilidades y +${Math.round(P.almaMs * 100)} % de velocidad para siempre` : '🐉✦ El rival consiguió el Alma de la Sierpe', ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 4.5); break;
+      case 'pushEnd': if (me) say(ev.team === me.team ? '🗿 Terminó el empujón del Coloso' : '🗿 Terminó el empujón del rival', '', 2); break;
       case 'wall': addParticles((ev.x1 + ev.x2) / 2, 1, (ev.z1 + ev.z2) / 2, 14, [0xcbd5e1, 0xffffff], { speed: 3, up: 3, life: 0.5, size: 0.2 }); break;
-      case 'boss': say('🗿 ¡Apareció el COLOSO en el río de arriba! Quien lo mate gana cartas legendarias', 'gold', 4); Snd.tone(110, 0.6, 'sawtooth', 0.06, 70); break;
-      case 'bossDown': say(ev.team === (me ? me.team : 0) ? '🗿 ¡Tu equipo derrotó al Coloso! Carta legendaria para todos' : '🗿 El rival derrotó al Coloso', ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 4); break;
+      case 'boss': say('🗿 ¡Apareció el COLOSO en el río de arriba! Quien lo mate gana cartas legendarias y un empujón', 'gold', 4); Snd.tone(110, 0.6, 'sawtooth', 0.06, 70); break;
+      case 'bossDown': say(ev.team === (me ? me.team : 0) ? `🗿 ¡Tu equipo derrotó al Coloso! Carta legendaria y EMPUJÓN por ${P.colosoPush} s: súbditos más fuertes y torres rivales más frágiles` : `🗿 El rival derrotó al Coloso: tiene ${P.colosoPush} s de empujón, defendé las torres`, ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 4); break;
       case 'structure': say(`${ev.kind === 'core' ? '💥 ¡NÚCLEO DESTRUIDO!' : `🏰 Cayó una torre ${ev.team === (me ? me.team : 0) ? 'tuya' : 'rival'}`}`, ev.team === (me ? me.team : 0) ? 'bad' : 'good'); addParticles(ev.x, 3, ev.z, 50, [0x9ca3af, 0x6b7280, ev.team ? 0xef4444 : 0x3b82f6], { speed: 7, up: 8, life: 1.2, size: 0.3 }); break;
       case 'sudden': say('⏰ MUERTE SÚBITA: las torres y núcleos reciben más daño y las oleadas crecen', 'bad', 4); break;
       case 'revive': floatText(ev.x, ev.z, '🌸 ¡Renació!', '#86efac', true); break;

@@ -15,6 +15,9 @@ export const P = {
   comeback: 1,              // 1 = el equipo que pierde recibe mejores cartas y botín por rachas
   suddenDeath: 540,         // segundos: núcleos y torres se debilitan y las oleadas crecen
   altarRespawn: 150, bossAt: 300, bossRespawn: 240, sierpeAt: 150, sierpeRespawn: 180,
+  colosoPush: 90, colosoMinion: 0.4, colosoStruct: 0.3, // Coloso: empujón del equipo (s, súbditos +%, daño a torres +%)
+  sierpeDmg: 0.04, sierpeAlma: 3, almaPow: 0.15, almaMs: 0.08, // Sierpe: bendición acumulable y Alma a las 3
+  objWarn: 15,              // aviso antes de que aparezcan altares, Sierpe y Coloso
   stealOnKill: 1,           // 1 = matar a un héroe te deja robarle una carta
   synergy: 1,               // 1 = bonus por 3 y 5 cartas de la misma etiqueta
   reactions: 1,             // 1 = combos entre estados (hielo + rayo, fuego + hielo...)

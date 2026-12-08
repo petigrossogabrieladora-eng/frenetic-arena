@@ -117,19 +117,19 @@ export function hostTick(dt) {
   NET.evBuf.push(...G.events.filter(ev => ev.type !== 'death' || ev.kind !== 'minion' || Math.random() < 0.5));
   NET.snapT -= dt; if (NET.snapT > 0) return; NET.snapT = 0.1; NET.snapN++;
   const full = NET.snapN % 10 === 1;
-  const base = { t: 'snap', time: r1(G.time), sudden: G.sudden ? 1 : 0, over: G.over ? 1 : 0, win: G.winner, teams: G.teams.map(t => [t.kills, t.towers]),
+  const base = { t: 'snap', time: r1(G.time), sudden: G.sudden ? 1 : 0, over: G.over ? 1 : 0, win: G.winner, teams: G.teams.map(t => [t.kills, t.towers, Math.ceil(t.push), t.sierpe]), W: [G.warned.boss ? 1 : 0, G.warned.sierpe ? 1 : 0],
     E: G.ents.filter(e => !(e.dead && e.kind !== 'hero')).map(e => entSnap(e, full)),
     S: G.shots.slice(0, 120).map(s => [r1(s.x), r1(s.z), s.tower ? 2 : s.homing ? 1 : 0, s.width || 0.6, s.tags && s.tags[0] || '']),
     Z: G.zones.slice(0, 60).map(z => [r1(z.x), r1(z.z), r1(z.r), z.team, z.trap ? 1 : 0, z.tags && z.tags[0] || '']),
     W: (G.walls || []).map(w => [r1(w.x1), r1(w.z1), r1(w.x2), r1(w.z2), r1(w.t), w.tags && w.tags[0] || '']),
-    A: G.altars.map(a => [a.state, a.tag]), ev: NET.evBuf.splice(0), ...(G.over ? { stats: { evolutions: G.stats.evolutions, reactions: G.stats.reactions, steals: G.stats.steals } } : {}) };
+    A: G.altars.map(a => [a.state, a.tag, a.warned ? 1 : 0]), ev: NET.evBuf.splice(0), ...(G.over ? { stats: { evolutions: G.stats.evolutions, reactions: G.stats.reactions, steals: G.stats.steals } } : {}) };
   for (const p of NET.peers.values()) { if (!p.hero) continue; const h = G.byId.get(p.hero); if (h) sendTo(p.c, { ...base, me: meSnap(h) }); }
 }
 
 /* ---------------- Cliente ---------------- */
 const KN = ['hero', 'minion', 'tower', 'core', 'neutral'];
 export function clientApply(m, me) {
-  G.time = m.time; G.sudden = !!m.sudden; G.teams = m.teams.map((t, i) => ({ team: i, kills: t[0], towers: t[1] }));
+  G.time = m.time; G.sudden = !!m.sudden; G.teams = m.teams.map((t, i) => ({ team: i, kills: t[0], towers: t[1], push: t[2] || 0, sierpe: t[3] || 0 })); if (m.W) G.warned = { boss: !!m.W[0], sierpe: !!m.W[1] };
   const seen = new Set(), list = [];
   for (const a of m.E) {
     const [id, kc, team, x, z, face, hp, maxHp, shield, x2 = {}] = a; seen.add(id);
@@ -150,7 +150,7 @@ export function clientApply(m, me) {
   G.shots = m.S.map(s => ({ x: s[0], z: s[1], tower: s[2] === 2, homing: s[2] === 1 ? 1 : 0, width: s[3], tags: s[4] ? [s[4]] : [] }));
   G.zones = m.Z.map(z => ({ x: z[0], z: z[1], r: z[2], team: z[3], trap: !!z[4], tags: z[5] ? [z[5]] : [] }));
   G.walls = m.W.map(w => ({ x1: w[0], z1: w[1], x2: w[2], z2: w[3], t: w[4], tags: w[5] ? [w[5]] : [] }));
-  m.A.forEach((a, i) => { if (G.altars[i]) { G.altars[i].state = a[0]; G.altars[i].tag = a[1]; } });
+  m.A.forEach((a, i) => { if (G.altars[i]) { G.altars[i].state = a[0]; G.altars[i].tag = a[1]; G.altars[i].warned = !!a[2]; } });
   G.events.push(...m.ev);
   if (m.over) { G.over = true; G.winner = m.win; if (m.stats) G.stats = { ...G.stats, ...m.stats }; }
   // mi héroe: datos privados

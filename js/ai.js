@@ -1,5 +1,5 @@
 // Arena de Cartas · bots (aliados y rivales). Usan las mismas reglas que el jugador.
-import { P, ARCHETYPES, LANES, LANE_IDS } from './data.js';
+import { P, ARCHETYPES, LANES, LANE_IDS, PITS } from './data.js';
 import { CARD } from './cards.js';
 import { G, dist, cast, abilReady, orderMove, orderAttack, orderAMove, effStats, structVulnerable, buyOffer, offerCostOf, FOUNTAIN, currentChoice, choose, setAIResolver, heroes, rand, autoTarget, freeSlots } from './sim.js';
 
@@ -95,7 +95,22 @@ export function aiTick(h, dt) {
     const myAlive = heroes().filter(a => a.team === h.team && !a.dead).length, theirAlive = heroes().filter(a => a.team !== h.team && !a.dead).length;
     const goers = heroes().filter(a => a.team === h.team && !a.dead && !a.isPlayer).sort((a, b) => dist(a, obj) - dist(b, obj)).slice(0, obj.boss ? 3 : 2);
     const enemyBaseOpen = G.ents.some(t => (t.kind === 'tower' && t.tier >= 3 || t.kind === 'core') && t.team !== h.team && structVulnerable(t));
-    if (!enemyBaseOpen && myAlive >= theirAlive && goers.includes(h) && (myAlive > theirAlive || (h.role === 'jungla' && (!obj.boss || h.level >= 9)))) { A.mode = obj.boss ? 'coloso' : 'sierpe'; useAbilities(h, obj); orderAttack(h, obj); return; }
+    const avgLvl = heroes().filter(a => a.team === h.team).reduce((s, a) => s + a.level, 0) / 5;
+    const ready = obj.boss ? (myAlive > theirAlive || myAlive >= 4 && avgLvl >= 7) : (myAlive > theirAlive || myAlive >= 4 || h.role === 'jungla');
+    if ((obj.boss || !enemyBaseOpen) && myAlive >= theirAlive && goers.includes(h) && ready) { A.mode = obj.boss ? 'coloso' : 'sierpe'; useAbilities(h, obj); orderAttack(h, obj); return; }
+  }
+  // 3a) Aviso: el objetivo aparece pronto, los más cercanos se acomodan en el foso
+  for (const [what, pit] of [['sierpe', PITS.sierpe], ['boss', PITS.coloso]]) {
+    const alive = what === 'boss' ? G.boss : G.sierpe, T = what === 'boss' ? Math.max(G.bossT, P.bossAt - G.time) : Math.max(G.sierpeT, P.sierpeAt - G.time);
+    if (alive || T > P.objWarn || hpf < 0.5) continue;
+    const goers = heroes().filter(a => a.team === h.team && !a.dead && !a.isPlayer).sort((a, b) => dist(a, pit) - dist(b, pit)).slice(0, what === 'boss' ? 3 : 2);
+    if (goers.includes(h) && dist(h, pit) > 6) { A.mode = 'esperar ' + (what === 'boss' ? 'coloso' : 'sierpe'); orderMove(h, pit.x + (FOUNTAIN[h.team].x - pit.x) * 0.12, pit.z + (FOUNTAIN[h.team].z - pit.z) * 0.12); return; }
+  }
+  // 3c) Empujón del Coloso: aprovecharlo para tirar torres
+  if (G.teams[h.team].push > 0 && hpf > 0.4) {
+    const tgt = G.ents.filter(t => (t.kind === 'tower' || t.kind === 'core') && t.team !== h.team && !t.dead && structVulnerable(t)).sort((a, b) => dist(a, h) - dist(b, h))[0];
+    if (tgt) { A.mode = 'empujón'; const mins = G.ents.some(m => m.kind === 'minion' && m.team === h.team && dist(m, tgt) < P.towerRange + 1);
+      if (mins) { orderAttack(h, tgt); return; } }
   }
   if (false) {
     const myAlive = heroes().filter(a => a.team === h.team && !a.dead).length, theirAlive = heroes().filter(a => a.team !== h.team && !a.dead).length;
@@ -114,12 +129,12 @@ export function aiTick(h, dt) {
     } }
   // 4) Jungla: altares
   if (h.role === 'jungla') {
-    const alt = G.altars.filter(a => a.state !== 'cooldown').sort((a, b) => dist(a, h) - dist(b, h))[0];
+    const alt = G.altars.filter(a => a.state !== 'cooldown' || a.t <= P.objWarn * 0.6).sort((a, b) => dist(a, h) - dist(b, h))[0];
     if (alt) {
       A.mode = 'altar';
       const guard = alt.guards.map(id => G.byId.get(id)).find(g => g && !g.dead);
       if (guard) { if (h.level >= 2 || hpf > 0.8) { useAbilities(h, guard); orderAttack(h, guard); return; } }
-      else if (alt.state === 'open') { orderMove(h, alt.x, alt.z); return; }
+      else if (alt.state === 'open' || alt.state === 'cooldown') { orderMove(h, alt.x, alt.z); return; }
     }
   }
   // 5) Carril: farmear detrás de los súbditos, empujar torres

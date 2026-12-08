@@ -58,7 +58,7 @@ export function newGame(opts = {}) {
   seed = opts.seed || ((Math.random() * 1e9) | 0) || 1;
   Object.assign(G, { time: 0, nextId: 1, over: false, winner: -1, waveT: 6, waveN: 0, bossT: P.bossAt, sudden: false });
   G.ents.length = 0; G.byId.clear(); G.shots.length = 0; G.zones.length = 0; G.delayed.length = 0; G.events.length = 0;
-  G.teams = [0, 1].map(t => ({ team: t, kills: 0, towers: 0 }));
+  G.teams = [0, 1].map(t => ({ team: t, kills: 0, towers: 0, push: 0, sierpe: 0 }));
   G.stats = { samples: [], picks: [], evolutions: [], reactions: {}, steals: 0, curses: 0, altarCaps: [0, 0], bossKills: [0, 0] };
   makeObstacles();
   // estructuras: las rojas son el reflejo de las azules (arriba ↔ abajo)
@@ -73,7 +73,7 @@ export function newGame(opts = {}) {
   const tagIds = Object.keys(TAGS);
   G.altars = ALTAR_POS.map(([x, z], i) => ({ i, x, z, tag: pick(tagIds), state: 'guarded', t: 0, cap: null, capT: 0, guards: [] }));
   for (const a of G.altars) spawnGuards(a);
-  G.boss = null; G.sierpe = null; G.sierpeT = P.sierpeAt; G.mode = opts.mode || 'clasico';
+  G.boss = null; G.sierpe = null; G.sierpeT = P.sierpeAt; G.warned = { boss: false, sierpe: false }; G.mode = opts.mode || 'clasico';
   // héroes
   const comp = G.mode === 'creacion' ? [Array(5).fill('creado'), Array(5).fill('creado')] : opts.comp || [['guerrero', 'tirador', 'mago', 'guardian', 'asesino'], ['guerrero', 'tirador', 'mago', 'guardian', 'asesino']];
   const roles = G.mode === 'creacion' ? ['top', 'mid', 'bot', 'bot', 'jungla'] : ['top', 'mid', 'bot', 'bot', 'jungla'];
@@ -92,7 +92,7 @@ function spawnGuards(a) {
 function spawnBoss() {
   const s = 1 + G.time / 900;
   const B = PITS.coloso;
-  G.boss = add({ kind: 'neutral', team: 2, boss: true, x: B.x, z: B.z, hx: B.x, hz: B.z, radius: 1.8, hp: 5200 * s, maxHp: 5200 * s, armor: 35, dmg: 75 * s, as: 0.4, range: 3, ms: 3, cd: 0 });
+  G.boss = add({ kind: 'neutral', team: 2, boss: true, x: B.x, z: B.z, hx: B.x, hz: B.z, radius: 1.8, hp: 4000 * s, maxHp: 4000 * s, armor: 28, dmg: 75 * s, as: 0.4, range: 3, ms: 3, cd: 0 });
   emit('boss', { x: B.x, z: B.z });
 }
 function spawnSierpe() {
@@ -194,10 +194,11 @@ export function effStats(h) {
   const au = auraStats(h), bu = buffStats(h), lowHp = h.hp / h.maxHp < 0.25;
   let slow = 0; for (const id of ['frio', 'congelar']) if (h.statuses[id]) slow = Math.max(slow, h.statuses[id].power * (h.statuses[id].boost || 1));
   const rage = h.fx.rage ? (1 - h.hp / h.maxHp) * 100 / 2 * h.fx.rage / 100 : 0;
+  const TM = G.teams[h.team] || {}, sn = TM.sierpe || 0, alma = sn >= P.sierpeAlma;
   return {
-    dmg: h.dmg * (1 + (au.s.dmg || 0) + (bu.dmg || 0) + rage),
+    dmg: h.dmg * (1 + (au.s.dmg || 0) + (bu.dmg || 0) + rage + sn * P.sierpeDmg),
     as: h.as * (1 + au.s.as + (bu.as || 0)) * (h.statuses.congelar ? 0.85 : 1),
-    ms: h.ms * (1 + au.s.ms + (bu.ms || 0)) * (1 - clamp(slow, 0, 0.8)) * (h.invisT > 0 ? 1.1 : 1),
+    ms: h.ms * (1 + au.s.ms + (bu.ms || 0) + (alma ? P.almaMs : 0)) * (1 - clamp(slow, 0, 0.8)) * (h.invisT > 0 ? 1.1 : 1),
     armor: h.armor + au.s.armor + (lowHp ? h.fx.lowArmor : 0),
     regen: h.regen + au.s.regen,
     ls: h.ls + au.s.ls + (bu.ls || 0),
@@ -338,10 +339,11 @@ export function damage(src, t, amount, o = {}) {
     if (S.fx.execBonus && t.hp / t.maxHp < 0.4) a *= 1 + S.fx.execBonus;
     if (S.fx.pctHit && !isStruct && !t.boss) a += t.hp * S.fx.pctHit;
     if (isStruct || t.kind === 'minion') a *= 1 + S.fx.structDmg;
-    if (o.ability) a *= 1 + S.abilPow;
+    if (o.ability) a *= 1 + S.abilPow + ((G.teams[S.team] || {}).sierpe >= P.sierpeAlma ? P.almaPow : 0);
     a += react(S, t, o.tags);
   }
   if (src && src.kind === 'minion' && isStruct) a *= MINIONS[src.type].structMul || 1;
+  if (src && src.team < 2 && G.teams[src.team].push > 0) { if (isStruct) a *= 1 + P.colosoStruct; else if (src.kind === 'minion') a *= 1 + P.colosoMinion; } // empujón del Coloso
   if (t.statuses.marca) a *= 1 + t.statuses.marca.power;
   if (t.statuses.electrizar && o.tags && o.tags.includes('rayo')) a *= 1 + P.electroBonus; // Electrizado: más daño de Rayo
   if ((t.statuses.congelar) && S && syn(S, 'hielo', 6)) a *= syn(S, 'hielo', 9) ? 1.6 : 1.3;
@@ -404,8 +406,8 @@ function kill(t, src) {
     if (S) { S.gold += t.boss ? 300 : t.sierpe ? 200 : 60; trigger(S, 'kill', { at: t }); }
     const team = S ? S.team : src ? src.team : -1;
     if (team >= 0) shareXp(team, t, t.boss ? 600 : t.sierpe ? 350 : 90);
-    if (t.sierpe) { G.sierpe = null; G.sierpeT = P.sierpeRespawn; if (team >= 0) { G.stats.sierpe = G.stats.sierpe || [0, 0]; G.stats.sierpe[team]++; for (const h of G.ents) if (h.kind === 'hero' && h.team === team && !h.dead) queueChoice(h, 'altar', t.tag, { sierpe: true }); emit('sierpeDown', { team, tag: t.tag }); } }
-    else if (t.boss) { G.boss = null; G.bossT = P.bossRespawn; if (team >= 0) { G.stats.bossKills[team]++; for (const h of G.ents) if (h.kind === 'hero' && h.team === team) queueChoice(h, 'boss'); emit('bossDown', { team }); } }
+    if (t.sierpe) { G.sierpe = null; G.sierpeT = P.sierpeRespawn; G.warned.sierpe = false; if (team >= 0) { G.stats.sierpe = G.stats.sierpe || [0, 0]; G.stats.sierpe[team]++; G.teams[team].sierpe++; if (G.teams[team].sierpe === P.sierpeAlma) emit('alma', { team }); for (const h of G.ents) if (h.kind === 'hero' && h.team === team && !h.dead) queueChoice(h, 'altar', t.tag, { sierpe: true }); emit('sierpeDown', { team, tag: t.tag, n: G.teams[team].sierpe }); } }
+    else if (t.boss) { G.boss = null; G.bossT = P.bossRespawn; G.warned.boss = false; if (team >= 0) { G.stats.bossKills[team]++; G.teams[team].push = P.colosoPush; G.stats.push = (G.stats.push || 0) + 1; for (const h of G.ents) if (h.kind === 'hero' && h.team === team) queueChoice(h, 'boss'); emit('bossDown', { team }); } }
     else if (!t.sierpe) { const a = G.altars[t.camp]; if (a && a.guards.every(id => !G.byId.has(id))) { a.state = 'open'; emit('altarOpen', { altar: a.i }); } }
   } else if (t.kind === 'tower' || t.kind === 'core') {
     G.teams[1 - t.team].towers++;
@@ -700,7 +702,8 @@ function spawnWave() {
     const path = t ? LANES[lane].slice().reverse() : LANES[lane];
     const types = ['melee', 'melee', 'melee', 'ranged', 'ranged'];
     if (G.waveN % 3 === 0 || G.sudden) types.push('siege');
-    types.forEach((ty, i) => { const D = MINIONS[ty]; add({ kind: 'minion', type: ty, team: t, lane, path, wp: 1, x: path[0][0] + (path[1][0] - path[0][0] > 0 ? -1 : 1) * i * 0.5, z: path[0][1] + (path[1][1] - path[0][1] > 0 ? -1 : 1) * i * 0.5 + rand(-0.4, 0.4), radius: D.radius, hp: D.hp * sc, maxHp: D.hp * sc, armor: D.armor, dmg: D.dmg * sc, as: D.as, range: D.range, ms: D.ms, attackCd: 0, target: null, acq: 0, anim: 0, atkAnim: 0 }); });
+    const pm = G.teams[t].push > 0 ? 1 + P.colosoMinion : 1;
+    types.forEach((ty, i) => { const D = MINIONS[ty]; add({ kind: 'minion', type: ty, team: t, lane, path, coloso: pm > 1, wp: 1, x: path[0][0] + (path[1][0] - path[0][0] > 0 ? -1 : 1) * i * 0.5, z: path[0][1] + (path[1][1] - path[0][1] > 0 ? -1 : 1) * i * 0.5 + rand(-0.4, 0.4), radius: D.radius, hp: D.hp * sc * pm, maxHp: D.hp * sc * pm, armor: D.armor, dmg: D.dmg * sc, as: D.as, range: D.range, ms: D.ms, attackCd: 0, target: null, acq: 0, anim: 0, atkAnim: 0 }); });
   }
 }
 function minionTick(m, dt) {
@@ -754,7 +757,7 @@ function neutralTick(n, dt) {
 }
 function altarsTick(dt) {
   for (const a of G.altars) {
-    if (a.state === 'cooldown') { a.t -= dt; if (a.t <= 0) { a.tag = pick(Object.keys(TAGS)); spawnGuards(a); emit('altarBack', { altar: a.i }); } continue; }
+    if (a.state === 'cooldown') { a.t -= dt; if (!a.warned && a.t <= P.objWarn) { a.warned = true; emit('soon', { what: 'altar', altar: a.i, x: a.x, z: a.z }); } if (a.t <= 0) { a.warned = false; a.tag = pick(Object.keys(TAGS)); spawnGuards(a); emit('altarBack', { altar: a.i }); } continue; }
     if (a.state !== 'open') continue;
     // capturar: un héroe solo (sin enemigos) 1,5 s parado al lado
     const hs = G.ents.filter(h => h.kind === 'hero' && !h.dead && dist(h, a) < 2.8);
@@ -839,6 +842,10 @@ export function step(dt) {
   G.time += dt;
   if (!G.sudden && G.time >= P.suddenDeath) { G.sudden = true; emit('sudden', {}); }
   G.waveT -= dt; if (G.waveT <= 0) { G.waveT = P.waveEvery; spawnWave(); }
+  for (const T of G.teams) if (T.push > 0) { T.push -= dt; if (T.push <= 0) { T.push = 0; emit('pushEnd', { team: T.team }); } }
+  // avisos: 15 s antes de que aparezcan
+  if (!G.boss && !G.warned.boss && Math.max(G.bossT, P.bossAt - G.time) <= P.objWarn) { G.warned.boss = true; emit('soon', { what: 'boss', x: PITS.coloso.x, z: PITS.coloso.z }); }
+  if (!G.sierpe && !G.warned.sierpe && Math.max(G.sierpeT, P.sierpeAt - G.time) <= P.objWarn) { G.warned.sierpe = true; emit('soon', { what: 'sierpe', x: PITS.sierpe.x, z: PITS.sierpe.z }); }
   G.bossT -= dt; if (!G.boss && G.bossT <= 0 && G.time >= P.bossAt) spawnBoss();
   G.sierpeT -= dt; if (!G.sierpe && G.sierpeT <= 0 && G.time >= P.sierpeAt) spawnSierpe();
   for (let i = G.walls.length - 1; i >= 0; i--) { G.walls[i].t -= dt; if (G.walls[i].t <= 0) G.walls.splice(i, 1); }
