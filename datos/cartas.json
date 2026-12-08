@@ -1,0 +1,3285 @@
+{
+ "version": "A-006",
+ "cartas": [
+  {
+   "id": "brasas",
+   "name": "Brasas",
+   "icon": "🔥",
+   "rarity": "comun",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "+8 % de daño",
+   "fx": {
+    "stats": {
+     "dmg": 0.08
+    }
+   }
+  },
+  {
+   "id": "golpe_ardiente",
+   "name": "Golpe ardiente",
+   "icon": "🔥",
+   "rarity": "comun",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Tus ataques queman (10 por seg., 2 s)",
+   "fx": {
+    "onHit": [
+     [
+      "quemar",
+      2,
+      10,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "calor",
+   "name": "Calor interno",
+   "icon": "♨️",
+   "rarity": "comun",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "+6 de regeneración",
+   "fx": {
+    "stats": {
+     "regen": 6
+    }
+   }
+  },
+  {
+   "id": "chispa",
+   "name": "Chispa",
+   "icon": "✨",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Tu Q quema (16 por seg., 3 s)",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "addStatus": [
+      [
+       "quemar",
+       3,
+       16
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "estela",
+   "name": "Estela de fuego",
+   "icon": "🔥",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Tus saltos y proyectiles dejan fuego en el suelo",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "trail": true
+    }
+   }
+  },
+  {
+   "id": "bola_fuego",
+   "name": "Bola de fuego",
+   "icon": "☄️",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Nueva habilidad: Bola de fuego (explota y quema)",
+   "fx": {
+    "grant": "bolafuego"
+   }
+  },
+  {
+   "id": "campo_llamas",
+   "name": "Campo de llamas",
+   "icon": "🔥",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Nueva habilidad: un círculo que quema 4 s",
+   "fx": {
+    "grant": "murollamas"
+   }
+  },
+  {
+   "id": "combustion",
+   "name": "Combustión",
+   "icon": "💥",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Al matar, el enemigo explota (80 de daño alrededor)",
+   "fx": {
+    "trigger": {
+     "on": "kill",
+     "explode": 80,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "estandarte_fuego",
+   "name": "Estandarte ardiente",
+   "icon": "🚩",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Equipo: aliados cercanos queman al golpear",
+   "fx": {
+    "aura": {
+     "onHit": [
+      [
+       "quemar",
+       2,
+       6,
+       1
+      ]
+     ]
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "ceniza",
+   "name": "Pacto de ceniza",
+   "icon": "⚱️",
+   "rarity": "maldita",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "+35 % de daño · −20 % de vida máxima",
+   "fx": {
+    "stats": {
+     "dmg": 0.35,
+     "hp": -0.2
+    }
+   }
+  },
+  {
+   "id": "fenix",
+   "name": "Pluma de fénix",
+   "icon": "🪶",
+   "rarity": "epica",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "+15 % de daño de habilidades y las quemaduras curan 20 % de lo que hacen",
+   "fx": {
+    "stats": {
+     "abilPow": 0.15
+    },
+    "burnHeal": 0.2
+   }
+  },
+  {
+   "id": "hoguera",
+   "name": "Hoguera",
+   "icon": "🏕",
+   "rarity": "epica",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Tus habilidades explotan al final (+2 de radio)",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "explode": 2
+    }
+   }
+  },
+  {
+   "id": "escarcha",
+   "name": "Escarcha",
+   "icon": "❄️",
+   "rarity": "comun",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "+15 de armadura",
+   "fx": {
+    "stats": {
+     "armor": 15
+    }
+   }
+  },
+  {
+   "id": "toque_frio",
+   "name": "Toque frío",
+   "icon": "🥶",
+   "rarity": "comun",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Tus ataques ralentizan 20 % (1,5 s)",
+   "fx": {
+    "onHit": [
+     [
+      "frio",
+      1.5,
+      0.2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "aliento",
+   "name": "Aliento gélido",
+   "icon": "🌬",
+   "rarity": "comun",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "+10 % de reducción de recarga",
+   "fx": {
+    "stats": {
+     "cdr": 0.1
+    }
+   }
+  },
+  {
+   "id": "cristal",
+   "name": "Filo de cristal",
+   "icon": "💎",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Tu Q congela 1 s",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "addStatus": [
+      [
+       "congelar",
+       1,
+       0.6
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nova_helada",
+   "name": "Nova helada",
+   "icon": "❄️",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Nueva habilidad: Nova helada a tu alrededor",
+   "fx": {
+    "grant": "nova"
+   }
+  },
+  {
+   "id": "lanza_hielo",
+   "name": "Lanza de hielo",
+   "icon": "🧊",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Nueva habilidad: proyectil que congela",
+   "fx": {
+    "grant": "lanzahielo"
+   }
+  },
+  {
+   "id": "fragmentos",
+   "name": "Fragmentos",
+   "icon": "🔹",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Tus proyectiles se parten en 3 al pegar",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "split": 3
+    }
+   }
+  },
+  {
+   "id": "coraza_hielo",
+   "name": "Coraza de hielo",
+   "icon": "🧊",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Con menos de 30 % de vida, un escudo de 200 (cada 40 s)",
+   "fx": {
+    "trigger": {
+     "on": "lowhp",
+     "shield": 200,
+     "cd": 40
+    }
+   }
+  },
+  {
+   "id": "invierno",
+   "name": "Invierno",
+   "icon": "🏔",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Equipo: aliados cercanos +12 de armadura",
+   "fx": {
+    "aura": {
+     "stats": {
+      "armor": 12
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "corazon_helado",
+   "name": "Corazón helado",
+   "icon": "🥶",
+   "rarity": "maldita",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "+30 % de vida · −15 % de velocidad",
+   "fx": {
+    "stats": {
+     "hp": 0.3,
+     "ms": -0.15
+    }
+   }
+  },
+  {
+   "id": "glaciar",
+   "name": "Glaciar",
+   "icon": "🏔",
+   "rarity": "epica",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Ralentizar a un enemigo le quita también 15 % de velocidad de ataque y +radio de habilidades",
+   "fx": {
+    "stats": {
+     "abilPow": 0.1
+    },
+    "mod": {
+     "slot": "all",
+     "radiusMul": 1.3
+    }
+   }
+  },
+  {
+   "id": "permafrost",
+   "name": "Permafrost",
+   "icon": "🧊",
+   "rarity": "epica",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Cada 5.º ataque congela 1 s",
+   "fx": {
+    "every": {
+     "n": 5,
+     "status": [
+      "congelar",
+      1,
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "estatica",
+   "name": "Estática",
+   "icon": "⚡",
+   "rarity": "comun",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "+12 % de velocidad de ataque",
+   "fx": {
+    "stats": {
+     "as": 0.12
+    }
+   }
+  },
+  {
+   "id": "carga",
+   "name": "Carga",
+   "icon": "🔋",
+   "rarity": "comun",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Tus ataques electrizan",
+   "fx": {
+    "onHit": [
+     [
+      "electrizar",
+      3,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "reflejos",
+   "name": "Reflejos",
+   "icon": "💫",
+   "rarity": "comun",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "+6 % de velocidad",
+   "fx": {
+    "stats": {
+     "ms": 0.06
+    }
+   }
+  },
+  {
+   "id": "arco_voltaico",
+   "name": "Arco voltaico",
+   "icon": "⚡",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Tu Q salta a 2 enemigos más",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "bounce": 2
+    }
+   }
+  },
+  {
+   "id": "cadena_rayos",
+   "name": "Cadena de rayos",
+   "icon": "⚡",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Nueva habilidad: rayo que salta entre 3 enemigos",
+   "fx": {
+    "grant": "cadena"
+   }
+  },
+  {
+   "id": "descarga",
+   "name": "Descarga",
+   "icon": "🌩",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Nueva habilidad: rayo desde el cielo que aturde",
+   "fx": {
+    "grant": "tormenta"
+   }
+  },
+  {
+   "id": "sobrecarga",
+   "name": "Sobrecarga",
+   "icon": "🔆",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Cada 4.º ataque lanza un rayo a 3 enemigos",
+   "fx": {
+    "every": {
+     "n": 4,
+     "chain": 3,
+     "dmg": 45
+    }
+   }
+  },
+  {
+   "id": "dinamo",
+   "name": "Dínamo",
+   "icon": "🔄",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Al usar una habilidad, +25 % de velocidad de ataque 3 s",
+   "fx": {
+    "trigger": {
+     "on": "cast",
+     "buff": {
+      "as": 0.25
+     },
+     "dur": 3,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "pararrayos",
+   "name": "Pararrayos",
+   "icon": "🗼",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Equipo: aliados cercanos +12 % de velocidad de ataque",
+   "fx": {
+    "aura": {
+     "stats": {
+      "as": 0.12
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "cortocircuito",
+   "name": "Cortocircuito",
+   "icon": "🔌",
+   "rarity": "maldita",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "+40 % de velocidad de ataque · recibís +20 % de daño",
+   "fx": {
+    "stats": {
+     "as": 0.4,
+     "dmgTaken": 0.2
+    }
+   }
+  },
+  {
+   "id": "tesla",
+   "name": "Bobina Tesla",
+   "icon": "🌀",
+   "rarity": "epica",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Tus habilidades se recargan 20 % más rápido y rebotan 1 vez",
+   "fx": {
+    "stats": {
+     "cdr": 0.2
+    },
+    "mod": {
+     "slot": "all",
+     "bounce": 1
+    }
+   }
+  },
+  {
+   "id": "trueno",
+   "name": "Trueno",
+   "icon": "🌩",
+   "rarity": "epica",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Los golpes a enemigos electrizados hacen +25 %",
+   "fx": {
+    "vsStatus": {
+     "electrizar": 0.25
+    }
+   }
+  },
+  {
+   "id": "colmillo",
+   "name": "Colmillo",
+   "icon": "🦷",
+   "rarity": "comun",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "+8 % de robo de vida",
+   "fx": {
+    "stats": {
+     "ls": 0.08
+    }
+   }
+  },
+  {
+   "id": "herida",
+   "name": "Herida",
+   "icon": "🩸",
+   "rarity": "comun",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Tus ataques hacen sangrar",
+   "fx": {
+    "onHit": [
+     [
+      "sangrar",
+      3,
+      8,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "vigor",
+   "name": "Vigor",
+   "icon": "💪",
+   "rarity": "comun",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "+10 % de vida",
+   "fx": {
+    "stats": {
+     "hp": 0.1
+    }
+   }
+  },
+  {
+   "id": "sed",
+   "name": "Sed de sangre",
+   "icon": "🧛",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Tu Q cura el 35 % del daño que hace",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "heal": 0.35
+    }
+   }
+  },
+  {
+   "id": "sangria",
+   "name": "Sangría",
+   "icon": "🩸",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Nueva habilidad: tajo que te cura",
+   "fx": {
+    "grant": "sangria"
+   }
+  },
+  {
+   "id": "pacto_sangre",
+   "name": "Pacto de sangre",
+   "icon": "💉",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Nueva habilidad: +50 % velocidad de ataque y robo de vida (cuesta vida)",
+   "fx": {
+    "grant": "pacto"
+   }
+  },
+  {
+   "id": "festin",
+   "name": "Festín",
+   "icon": "🍖",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Al matar, curás 15 % de tu vida",
+   "fx": {
+    "trigger": {
+     "on": "kill",
+     "healPct": 0.15,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "ira",
+   "name": "Ira",
+   "icon": "😤",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "+1 % de daño por cada 2 % de vida que te falta",
+   "fx": {
+    "rage": 0.5
+   }
+  },
+  {
+   "id": "estandarte_sangre",
+   "name": "Estandarte de sangre",
+   "icon": "🚩",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Equipo: aliados cercanos +6 % de robo de vida",
+   "fx": {
+    "aura": {
+     "stats": {
+      "ls": 0.06
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "hemofilia",
+   "name": "Hemofilia",
+   "icon": "🩸",
+   "rarity": "maldita",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "+20 % de robo de vida · perdés 1 % de vida por segundo fuera de pelea",
+   "fx": {
+    "stats": {
+     "ls": 0.2
+    },
+    "drain": 0.01
+   }
+  },
+  {
+   "id": "carniceria",
+   "name": "Carnicería",
+   "icon": "🔪",
+   "rarity": "epica",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Tus golpes hacen +4 % de la vida actual del enemigo",
+   "fx": {
+    "pctHit": 0.04
+   }
+  },
+  {
+   "id": "vampiro",
+   "name": "Señor vampiro",
+   "icon": "🦇",
+   "rarity": "epica",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "El robo de vida también funciona con habilidades (al 50 %)",
+   "fx": {
+    "spellVamp": 0.5
+   }
+  },
+  {
+   "id": "placas",
+   "name": "Placas",
+   "icon": "🛡",
+   "rarity": "comun",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "+20 de armadura",
+   "fx": {
+    "stats": {
+     "armor": 20
+    }
+   }
+  },
+  {
+   "id": "robusto",
+   "name": "Robusto",
+   "icon": "🪨",
+   "rarity": "comun",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "+150 de vida",
+   "fx": {
+    "stats": {
+     "hpFlat": 150
+    }
+   }
+  },
+  {
+   "id": "firme",
+   "name": "Paso firme",
+   "icon": "🦶",
+   "rarity": "comun",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Los aturdimientos y raíces te duran 30 % menos",
+   "fx": {
+    "tenacity": 0.3
+   }
+  },
+  {
+   "id": "baluarte",
+   "name": "Baluarte",
+   "icon": "🏰",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Tu Q te da un escudo de 80",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "shieldOnCast": 80
+    }
+   }
+  },
+  {
+   "id": "escudo",
+   "name": "Escudo",
+   "icon": "🛡",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Nueva habilidad: escudo propio",
+   "fx": {
+    "grant": "escudo"
+   }
+  },
+  {
+   "id": "bastion",
+   "name": "Bastión",
+   "icon": "🏯",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Nueva habilidad: escudo para aliados cercanos",
+   "fx": {
+    "grant": "bastion"
+   }
+  },
+  {
+   "id": "espinas",
+   "name": "Espinas",
+   "icon": "🌵",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Devolvés 20 de daño a quien te golpea",
+   "fx": {
+    "trigger": {
+     "on": "hitTaken",
+     "thorns": 20,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "ultima_linea",
+   "name": "Última línea",
+   "icon": "🧱",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Con menos de 25 % de vida, +40 de armadura",
+   "fx": {
+    "lowArmor": 40
+   }
+  },
+  {
+   "id": "formacion",
+   "name": "Formación",
+   "icon": "🚩",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Equipo: aliados cercanos +15 de armadura",
+   "fx": {
+    "aura": {
+     "stats": {
+      "armor": 15
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "yunque",
+   "name": "Yunque",
+   "icon": "⚒",
+   "rarity": "maldita",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "+50 de armadura · −25 % de daño",
+   "fx": {
+    "stats": {
+     "armor": 50,
+     "dmg": -0.25
+    }
+   }
+  },
+  {
+   "id": "egida",
+   "name": "Égida",
+   "icon": "🔰",
+   "rarity": "epica",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Cada 12 s, bloqueás por completo el próximo golpe",
+   "fx": {
+    "aegis": 12
+   }
+  },
+  {
+   "id": "provocacion",
+   "name": "Provocación",
+   "icon": "😠",
+   "rarity": "epica",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Tu Q aturde 0,6 s y tenés +200 de vida",
+   "fx": {
+    "stats": {
+     "hpFlat": 200
+    },
+    "mod": {
+     "slot": "Q",
+     "addStatus": [
+      [
+       "aturdir",
+       0.6
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "brisa",
+   "name": "Brisa",
+   "icon": "🍃",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "+8 % de velocidad",
+   "fx": {
+    "stats": {
+     "ms": 0.08
+    }
+   }
+  },
+  {
+   "id": "agil",
+   "name": "Ágil",
+   "icon": "🤸",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "+10 % de velocidad de ataque y +4 % de velocidad",
+   "fx": {
+    "stats": {
+     "as": 0.1,
+     "ms": 0.04
+    }
+   }
+  },
+  {
+   "id": "alcance",
+   "name": "Viento a favor",
+   "icon": "🎐",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "+1,2 de alcance de ataque y habilidades +15 %",
+   "fx": {
+    "stats": {
+     "range": 1.2
+    },
+    "mod": {
+     "slot": "all",
+     "rangeMul": 1.15
+    }
+   }
+  },
+  {
+   "id": "remolino",
+   "name": "Remolino",
+   "icon": "🌀",
+   "rarity": "rara",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Tu Q empuja a los enemigos",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "addStatus": [
+      [
+       "empuje",
+       0.35,
+       5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "rafaga",
+   "name": "Ráfaga",
+   "icon": "💨",
+   "rarity": "rara",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Nueva habilidad: un salto rápido",
+   "fx": {
+    "grant": "rafaga"
+   }
+  },
+  {
+   "id": "tornado",
+   "name": "Tornado",
+   "icon": "🌪",
+   "rarity": "rara",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Nueva habilidad: tornado que atraviesa y empuja",
+   "fx": {
+    "grant": "tornado"
+   }
+  },
+  {
+   "id": "doble",
+   "name": "Doble filo",
+   "icon": "🔁",
+   "rarity": "rara",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Tu Q lanza 1 proyectil más",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "impulso",
+   "name": "Impulso",
+   "icon": "🏃",
+   "rarity": "rara",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Al usar una habilidad, +30 % de velocidad 2 s",
+   "fx": {
+    "trigger": {
+     "on": "cast",
+     "buff": {
+      "ms": 0.3
+     },
+     "dur": 2,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "vendaval",
+   "name": "Vendaval",
+   "icon": "🚩",
+   "rarity": "rara",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Equipo: aliados cercanos +10 % de velocidad",
+   "fx": {
+    "aura": {
+     "stats": {
+      "ms": 0.1
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "pluma",
+   "name": "Cuerpo de pluma",
+   "icon": "🪶",
+   "rarity": "maldita",
+   "tags": [
+    "viento"
+   ],
+   "desc": "+25 % de velocidad · −20 de armadura",
+   "fx": {
+    "stats": {
+     "ms": 0.25,
+     "armor": -20
+    }
+   }
+  },
+  {
+   "id": "bumeran",
+   "name": "Bumerán",
+   "icon": "🪃",
+   "rarity": "epica",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Tus proyectiles vuelven y pegan otra vez",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "returns": true
+    }
+   }
+  },
+  {
+   "id": "ojo_tormenta",
+   "name": "Ojo de la tormenta",
+   "icon": "🌪",
+   "rarity": "epica",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Tus habilidades recargan 15 % más rápido y +1 proyectil en todas",
+   "fx": {
+    "stats": {
+     "cdr": 0.15
+    },
+    "mod": {
+     "slot": "all",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "acecho",
+   "name": "Acecho",
+   "icon": "🌑",
+   "rarity": "comun",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "+12 % de probabilidad de crítico",
+   "fx": {
+    "stats": {
+     "crit": 0.12
+    }
+   }
+  },
+  {
+   "id": "filo_oscuro",
+   "name": "Filo oscuro",
+   "icon": "🗡",
+   "rarity": "comun",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "+20 de daño plano",
+   "fx": {
+    "stats": {
+     "dmgFlat": 20
+    }
+   }
+  },
+  {
+   "id": "sigilo",
+   "name": "Sigilo",
+   "icon": "🤫",
+   "rarity": "comun",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "+6 % de velocidad y +6 % de daño",
+   "fx": {
+    "stats": {
+     "ms": 0.06,
+     "dmg": 0.06
+    }
+   }
+  },
+  {
+   "id": "golpe_bajo",
+   "name": "Golpe bajo",
+   "icon": "🎯",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Tu Q marca: el enemigo recibe +20 % de daño 4 s",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "addStatus": [
+      [
+       "marca",
+       4,
+       0.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "velo",
+   "name": "Velo",
+   "icon": "👤",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Nueva habilidad: invisible 3 s y más rápido",
+   "fx": {
+    "grant": "velo"
+   }
+  },
+  {
+   "id": "daga",
+   "name": "Daga sombría",
+   "icon": "🔪",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Nueva habilidad: daga que marca",
+   "fx": {
+    "grant": "daga"
+   }
+  },
+  {
+   "id": "cazador",
+   "name": "Cazador",
+   "icon": "🐺",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Al matar o asistir, tus habilidades se recargan del todo",
+   "fx": {
+    "trigger": {
+     "on": "takedown",
+     "resetCd": true,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "verdugo",
+   "name": "Verdugo",
+   "icon": "⚰️",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "+25 % de daño a enemigos con menos de 40 % de vida",
+   "fx": {
+    "execBonus": 0.25
+   }
+  },
+  {
+   "id": "niebla",
+   "name": "Manto de niebla",
+   "icon": "🚩",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Equipo: aliados cercanos +8 % de crítico",
+   "fx": {
+    "aura": {
+     "stats": {
+      "crit": 0.08
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "alma_vendida",
+   "name": "Alma vendida",
+   "icon": "👹",
+   "rarity": "maldita",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Críticos ×2,2 · −25 % de vida",
+   "fx": {
+    "stats": {
+     "hp": -0.25
+    },
+    "critMul": 0.6
+   }
+  },
+  {
+   "id": "asesinato",
+   "name": "Asesinato",
+   "icon": "💀",
+   "rarity": "epica",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "+25 % de crítico y los críticos hacen ×2",
+   "fx": {
+    "stats": {
+     "crit": 0.25
+    },
+    "critMul": 0.4
+   }
+  },
+  {
+   "id": "sombra_doble",
+   "name": "Sombra doble",
+   "icon": "👥",
+   "rarity": "epica",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Tu Q se repite medio segundo después (al 50 %)",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "echo": 0.5
+    }
+   }
+  },
+  {
+   "id": "savia",
+   "name": "Savia",
+   "icon": "🌿",
+   "rarity": "comun",
+   "tags": [
+    "vida"
+   ],
+   "desc": "+8 de regeneración",
+   "fx": {
+    "stats": {
+     "regen": 8
+    }
+   }
+  },
+  {
+   "id": "raiz_fuerte",
+   "name": "Raíz fuerte",
+   "icon": "🌳",
+   "rarity": "comun",
+   "tags": [
+    "vida"
+   ],
+   "desc": "+12 % de vida",
+   "fx": {
+    "stats": {
+     "hp": 0.12
+    }
+   }
+  },
+  {
+   "id": "rocio",
+   "name": "Rocío",
+   "icon": "💧",
+   "rarity": "comun",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Tus curas y escudos son 20 % más fuertes",
+   "fx": {
+    "stats": {
+     "healPow": 0.2
+    }
+   }
+  },
+  {
+   "id": "espino",
+   "name": "Espino",
+   "icon": "🌱",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Tu Q enraiza 0,8 s",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "addStatus": [
+      [
+       "raiz",
+       0.8
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "cura",
+   "name": "Cura",
+   "icon": "💚",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Nueva habilidad: cura en área",
+   "fx": {
+    "grant": "cura"
+   }
+  },
+  {
+   "id": "raices",
+   "name": "Raíces",
+   "icon": "🌱",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Nueva habilidad: raíces que atrapan",
+   "fx": {
+    "grant": "raices"
+   }
+  },
+  {
+   "id": "fotosintesis",
+   "name": "Fotosíntesis",
+   "icon": "☀️",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Fuera de pelea regenerás ×3",
+   "fx": {
+    "oocRegen": 3
+   }
+  },
+  {
+   "id": "semilla",
+   "name": "Semilla",
+   "icon": "🌰",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Al usar una habilidad, curás 30 (más tus curas)",
+   "fx": {
+    "trigger": {
+     "on": "cast",
+     "heal": 30,
+     "cd": 0
+    }
+   }
+  },
+  {
+   "id": "bosque",
+   "name": "Bosque sagrado",
+   "icon": "🚩",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Equipo: aliados cercanos +6 de regeneración",
+   "fx": {
+    "aura": {
+     "stats": {
+      "regen": 6
+     }
+    }
+   },
+   "team": true
+  },
+  {
+   "id": "hongos",
+   "name": "Hongos",
+   "icon": "🍄",
+   "rarity": "maldita",
+   "tags": [
+    "vida"
+   ],
+   "desc": "+80 % de regeneración y curas · −20 % de daño",
+   "fx": {
+    "stats": {
+     "regen": 10,
+     "healPow": 0.8,
+     "dmg": -0.2
+    }
+   }
+  },
+  {
+   "id": "arbol",
+   "name": "Árbol de la vida",
+   "icon": "🌳",
+   "rarity": "epica",
+   "tags": [
+    "vida"
+   ],
+   "desc": "+25 % de vida y +10 de regeneración",
+   "fx": {
+    "stats": {
+     "hp": 0.25,
+     "regen": 10
+    }
+   }
+  },
+  {
+   "id": "primavera",
+   "name": "Primavera",
+   "icon": "🌸",
+   "rarity": "epica",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Tus curas también curan a aliados cercanos",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "heal": 0.2
+    },
+    "stats": {
+     "healPow": 0.25
+    }
+   }
+  },
+  {
+   "id": "fuerza",
+   "name": "Fuerza",
+   "icon": "💪",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+10 % de daño",
+   "fx": {
+    "stats": {
+     "dmg": 0.1
+    }
+   }
+  },
+  {
+   "id": "robustez",
+   "name": "Robustez",
+   "icon": "❤️",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+12 % de vida",
+   "fx": {
+    "stats": {
+     "hp": 0.12
+    }
+   }
+  },
+  {
+   "id": "concentracion",
+   "name": "Concentración",
+   "icon": "🧠",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+12 % de reducción de recarga",
+   "fx": {
+    "stats": {
+     "cdr": 0.12
+    }
+   }
+  },
+  {
+   "id": "botas",
+   "name": "Botas",
+   "icon": "👢",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+10 % de velocidad",
+   "fx": {
+    "stats": {
+     "ms": 0.1
+    }
+   }
+  },
+  {
+   "id": "punteria",
+   "name": "Puntería",
+   "icon": "🎯",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+10 % de crítico",
+   "fx": {
+    "stats": {
+     "crit": 0.1
+    }
+   }
+  },
+  {
+   "id": "coraza",
+   "name": "Coraza",
+   "icon": "🦺",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+18 de armadura",
+   "fx": {
+    "stats": {
+     "armor": 18
+    }
+   }
+  },
+  {
+   "id": "codicia",
+   "name": "Codicia",
+   "icon": "🪙",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+40 % de oro",
+   "fx": {
+    "goldMul": 0.4
+   }
+  },
+  {
+   "id": "sabiduria",
+   "name": "Sabiduría",
+   "icon": "📘",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "+30 % de experiencia",
+   "fx": {
+    "xpMul": 0.3
+   }
+  },
+  {
+   "id": "poder",
+   "name": "Poder arcano",
+   "icon": "🔮",
+   "rarity": "rara",
+   "tags": [],
+   "desc": "+20 % de daño de habilidades",
+   "fx": {
+    "stats": {
+     "abilPow": 0.2
+    }
+   }
+  },
+  {
+   "id": "eco",
+   "name": "Eco",
+   "icon": "🔊",
+   "rarity": "epica",
+   "tags": [],
+   "desc": "Tu Q se repite al instante una vez cada 10 s",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "echo": 0.8
+    },
+    "echoCd": 10
+   }
+  },
+  {
+   "id": "carga_extra",
+   "name": "Carga extra",
+   "icon": "🔋",
+   "rarity": "epica",
+   "tags": [],
+   "desc": "Tu Q tiene 2 cargas",
+   "fx": {
+    "mod": {
+     "slot": "Q",
+     "charges": 1
+    }
+   }
+  },
+  {
+   "id": "cristal_maldito",
+   "name": "Cristal maldito",
+   "icon": "🔻",
+   "rarity": "maldita",
+   "tags": [],
+   "desc": "+40 % de daño de habilidades · recibís +25 % de daño",
+   "fx": {
+    "stats": {
+     "abilPow": 0.4,
+     "dmgTaken": 0.25
+    }
+   }
+  },
+  {
+   "id": "ult_meteoro",
+   "name": "Meteoro",
+   "icon": "☄️",
+   "rarity": "definitiva",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Definitiva (R): golpe en área de 260 de daño",
+   "fx": {
+    "grant": "meteoro",
+    "slot": "R"
+   },
+   "ultOf": "meteoro"
+  },
+  {
+   "id": "ult_ventisca",
+   "name": "Ventisca",
+   "icon": "🌨",
+   "rarity": "definitiva",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Definitiva (R): zona de 5 s",
+   "fx": {
+    "grant": "ventisca",
+    "slot": "R"
+   },
+   "ultOf": "ventisca"
+  },
+  {
+   "id": "ult_juicio",
+   "name": "Juicio de rayos",
+   "icon": "🌩",
+   "rarity": "definitiva",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Definitiva (R): rayo que salta 7 veces",
+   "fx": {
+    "grant": "juicio",
+    "slot": "R"
+   },
+   "ultOf": "juicio"
+  },
+  {
+   "id": "ult_frenesi",
+   "name": "Frenesí",
+   "icon": "😡",
+   "rarity": "definitiva",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Definitiva (R): +100 % vel. de ataque y robo de vida 7 s",
+   "fx": {
+    "grant": "frenesi",
+    "slot": "R"
+   },
+   "ultOf": "frenesi"
+  },
+  {
+   "id": "ult_fortaleza",
+   "name": "Fortaleza",
+   "icon": "🏯",
+   "rarity": "definitiva",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Definitiva (R): escudo a todos los aliados cercanos",
+   "fx": {
+    "grant": "fortaleza",
+    "slot": "R"
+   },
+   "ultOf": "fortaleza"
+  },
+  {
+   "id": "ult_huracan",
+   "name": "Huracán",
+   "icon": "🌀",
+   "rarity": "definitiva",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Definitiva (R): garfio gigante que trae al rival y lo aturde",
+   "fx": {
+    "grant": "huracan",
+    "slot": "R"
+   },
+   "ultOf": "huracan"
+  },
+  {
+   "id": "ult_ejecutor",
+   "name": "Ejecutor",
+   "icon": "💀",
+   "rarity": "definitiva",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Definitiva (R): salto que remata a los que tienen menos de 25 % de vida",
+   "fx": {
+    "grant": "ejecutor",
+    "slot": "R"
+   },
+   "ultOf": "ejecutor"
+  },
+  {
+   "id": "ult_renacer",
+   "name": "Gran renacer",
+   "icon": "🌸",
+   "rarity": "definitiva",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Definitiva (R): cura grande a todo el equipo cercano",
+   "fx": {
+    "grant": "renacer",
+    "slot": "R"
+   },
+   "ultOf": "renacer"
+  },
+  {
+   "id": "ult_lluvia",
+   "name": "Lluvia de flechas",
+   "icon": "🎯",
+   "rarity": "definitiva",
+   "tags": [],
+   "desc": "Definitiva (R): zona de 3 s",
+   "fx": {
+    "grant": "lluvia",
+    "slot": "R"
+   },
+   "ultOf": "lluvia"
+  },
+  {
+   "id": "ult_eclipse",
+   "name": "Eclipse",
+   "icon": "🌘",
+   "rarity": "definitiva",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Definitiva (R): equipo invisible 4 s",
+   "fx": {
+    "grant": "eclipse",
+    "slot": "R"
+   },
+   "ultOf": "eclipse"
+  },
+  {
+   "id": "ult_tormenta_g",
+   "name": "Tormenta global",
+   "icon": "⛈",
+   "rarity": "definitiva",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Definitiva (R): golpea a TODOS los héroes rivales del mapa (170 de daño)",
+   "fx": {
+    "grant": "tormenta_g",
+    "slot": "R"
+   },
+   "ultOf": "tormenta_g"
+  },
+  {
+   "id": "ult_golem",
+   "name": "Gólem",
+   "icon": "🗿",
+   "rarity": "definitiva",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Definitiva (R): invoca un golem enorme que pelea a tu lado 25 s",
+   "fx": {
+    "grant": "golem",
+    "slot": "R"
+   },
+   "ultOf": "golem"
+  },
+  {
+   "id": "ult_pesadilla",
+   "name": "Pesadilla",
+   "icon": "🌑",
+   "rarity": "definitiva",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Definitiva (R): todos los cercanos huyen aterrados 2 s",
+   "fx": {
+    "grant": "pesadilla",
+    "slot": "R"
+   },
+   "ultOf": "pesadilla"
+  },
+  {
+   "id": "ult_ola",
+   "name": "Ola gigante",
+   "icon": "🌊",
+   "rarity": "definitiva",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Definitiva (R): ola que empuja y aturde a todos delante tuyo",
+   "fx": {
+    "grant": "ola",
+    "slot": "R"
+   },
+   "ultOf": "ola"
+  },
+  {
+   "id": "ult_gran_garfio",
+   "name": "Gran garfio",
+   "icon": "⛓",
+   "rarity": "definitiva",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Definitiva (R): garfio gigante que trae al rival y lo aturde",
+   "fx": {
+    "grant": "gran_garfio",
+    "slot": "R"
+   },
+   "ultOf": "gran_garfio"
+  },
+  {
+   "id": "hab_tajo",
+   "name": "Tajo",
+   "icon": "🗡",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "Habilidad: Tajo en abanico delante tuyo",
+   "fx": {
+    "grant": "tajo"
+   },
+   "creacion": true
+  },
+  {
+   "id": "hab_flecha",
+   "name": "Flecha perforante",
+   "icon": "🏹",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "Habilidad: Flecha larga que atraviesa",
+   "fx": {
+    "grant": "flecha"
+   },
+   "creacion": true
+  },
+  {
+   "id": "hab_orbe",
+   "name": "Orbe arcano",
+   "icon": "🔮",
+   "rarity": "comun",
+   "tags": [],
+   "desc": "Habilidad: Orbe que explota al impactar",
+   "fx": {
+    "grant": "orbe"
+   },
+   "creacion": true
+  },
+  {
+   "id": "hab_embestida",
+   "name": "Embestida",
+   "icon": "🐂",
+   "rarity": "rara",
+   "tags": [],
+   "desc": "Habilidad: Salto que aturde al llegar",
+   "fx": {
+    "grant": "embestida"
+   },
+   "creacion": true
+  },
+  {
+   "id": "hab_paso",
+   "name": "Paso sombrío",
+   "icon": "🌑",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Salto sombrío que golpea",
+   "fx": {
+    "grant": "paso"
+   },
+   "creacion": true
+  },
+  {
+   "id": "hab_garfio",
+   "name": "Garfio",
+   "icon": "🪝",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Gancho: trae al primer enemigo hacia vos y lo aturde un instante",
+   "fx": {
+    "grant": "garfio"
+   }
+  },
+  {
+   "id": "hab_ancla",
+   "name": "Ancla",
+   "icon": "⚓",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Habilidad: Ancla: te lleva volando hasta el primer enemigo que toca",
+   "fx": {
+    "grant": "ancla"
+   }
+  },
+  {
+   "id": "hab_latigo",
+   "name": "Látigo de raíces",
+   "icon": "🌿",
+   "rarity": "comun",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Habilidad: Látigo que enraiza 1,5 s",
+   "fx": {
+    "grant": "latigo"
+   }
+  },
+  {
+   "id": "hab_parpadeo",
+   "name": "Parpadeo",
+   "icon": "✴️",
+   "rarity": "comun",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Habilidad: Teletransporte corto instantáneo (pasa muros)",
+   "fx": {
+    "grant": "parpadeo"
+   }
+  },
+  {
+   "id": "hab_arremetida",
+   "name": "Arremetida",
+   "icon": "🐗",
+   "rarity": "comun",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Habilidad: Carga corta que aturde",
+   "fx": {
+    "grant": "arremetida"
+   }
+  },
+  {
+   "id": "hab_danza",
+   "name": "Danza de cuchillas",
+   "icon": "🌀",
+   "rarity": "epica",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Habilidad: Tres saltos seguidos; si matás, se recargan",
+   "fx": {
+    "grant": "danza"
+   }
+  },
+  {
+   "id": "hab_voltereta",
+   "name": "Voltereta",
+   "icon": "🤸",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Habilidad: Rodás y tu próximo ataque pega +60 %",
+   "fx": {
+    "grant": "voltereta"
+   }
+  },
+  {
+   "id": "hab_muro_hielo",
+   "name": "Muro de hielo",
+   "icon": "🧱",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Habilidad: Levanta un muro de hielo que bloquea el paso 4 s",
+   "fx": {
+    "grant": "muro_hielo"
+   }
+  },
+  {
+   "id": "hab_muralla",
+   "name": "Muralla",
+   "icon": "🪨",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Habilidad: Levanta un muro de piedra que bloquea el paso",
+   "fx": {
+    "grant": "muralla"
+   }
+  },
+  {
+   "id": "hab_grito",
+   "name": "Grito de terror",
+   "icon": "😱",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Los enemigos cercanos huyen aterrados 1,2 s",
+   "fx": {
+    "grant": "grito"
+   }
+  },
+  {
+   "id": "hab_desafio",
+   "name": "Desafío",
+   "icon": "📣",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Habilidad: Obliga a los cercanos a atacarte y te da escudo",
+   "fx": {
+    "grant": "desafio"
+   }
+  },
+  {
+   "id": "hab_sello",
+   "name": "Sello del silencio",
+   "icon": "🤐",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Proyectil que silencia: no pueden usar habilidades 1,6 s",
+   "fx": {
+    "grant": "sello"
+   }
+  },
+  {
+   "id": "hab_choque",
+   "name": "Ráfaga de choque",
+   "icon": "💨",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Habilidad: Onda que empuja lejos a los enemigos",
+   "fx": {
+    "grant": "choque"
+   }
+  },
+  {
+   "id": "hab_enredadera",
+   "name": "Enredadera",
+   "icon": "🌱",
+   "rarity": "comun",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Habilidad: Raíces en una zona tras un instante",
+   "fx": {
+    "grant": "enredadera"
+   }
+  },
+  {
+   "id": "hab_sismo",
+   "name": "Golpe sísmico",
+   "icon": "🌋",
+   "rarity": "rara",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Habilidad: Golpe al suelo que aturde a tu alrededor",
+   "fx": {
+    "grant": "sismo"
+   }
+  },
+  {
+   "id": "hab_hongo",
+   "name": "Hongo trampa",
+   "icon": "🍄",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Habilidad: Plantás hongos invisibles que explotan al pisarlos (3 cargas)",
+   "fx": {
+    "grant": "hongo"
+   }
+  },
+  {
+   "id": "hab_cepo",
+   "name": "Cepo de hielo",
+   "icon": "🪤",
+   "rarity": "rara",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Habilidad: Trampa invisible que congela (2 cargas)",
+   "fx": {
+    "grant": "cepo"
+   }
+  },
+  {
+   "id": "hab_lanza_luz",
+   "name": "Lanza de luz",
+   "icon": "🔆",
+   "rarity": "comun",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Habilidad: Lanza muy larga y rápida que atraviesa",
+   "fx": {
+    "grant": "lanza_luz"
+   }
+  },
+  {
+   "id": "hab_disco",
+   "name": "Disco",
+   "icon": "🥏",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Habilidad: Disco que va y vuelve",
+   "fx": {
+    "grant": "disco"
+   }
+  },
+  {
+   "id": "hab_abanico",
+   "name": "Abanico de dagas",
+   "icon": "🗡",
+   "rarity": "comun",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Cuatro dagas en abanico",
+   "fx": {
+    "grant": "abanico"
+   }
+  },
+  {
+   "id": "hab_cometa",
+   "name": "Cometa",
+   "icon": "🌠",
+   "rarity": "rara",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Habilidad: Cae un cometa en la zona tras 1 s",
+   "fx": {
+    "grant": "cometa"
+   }
+  },
+  {
+   "id": "hab_granizo",
+   "name": "Granizo",
+   "icon": "🌨",
+   "rarity": "comun",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Habilidad: Zona de granizo que ralentiza",
+   "fx": {
+    "grant": "granizo"
+   }
+  },
+  {
+   "id": "hab_mordida",
+   "name": "Mordida",
+   "icon": "🦷",
+   "rarity": "rara",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Habilidad: Mordida: mucho más daño a enemigos con poca vida y te cura",
+   "fx": {
+    "grant": "mordida"
+   }
+  },
+  {
+   "id": "hab_rayo_conc",
+   "name": "Rayo concentrado",
+   "icon": "📡",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Habilidad: Rayo instantáneo de punta a punta",
+   "fx": {
+    "grant": "rayo_conc"
+   }
+  },
+  {
+   "id": "hab_torbellino",
+   "name": "Torbellino",
+   "icon": "🌪",
+   "rarity": "comun",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Habilidad: Girás golpeando a todos alrededor",
+   "fx": {
+    "grant": "torbellino"
+   }
+  },
+  {
+   "id": "hab_marca_caza",
+   "name": "Marca de caza",
+   "icon": "🎯",
+   "rarity": "comun",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Marca: el objetivo recibe +25 % de daño 5 s",
+   "fx": {
+    "grant": "marca_caza"
+   }
+  },
+  {
+   "id": "hab_dardo",
+   "name": "Dardo venenoso",
+   "icon": "🎯",
+   "rarity": "comun",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Habilidad: Dardo que envenena fuerte 5 s",
+   "fx": {
+    "grant": "dardo"
+   }
+  },
+  {
+   "id": "hab_llamarada",
+   "name": "Llamarada",
+   "icon": "🔥",
+   "rarity": "comun",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Habilidad: Llamarada en cono que quema",
+   "fx": {
+    "grant": "llamarada"
+   }
+  },
+  {
+   "id": "hab_etereo",
+   "name": "Forma etérea",
+   "icon": "👻",
+   "rarity": "epica",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Te volvés intocable 1,5 s (no te pueden apuntar)",
+   "fx": {
+    "grant": "etereo"
+   }
+  },
+  {
+   "id": "hab_piel_piedra",
+   "name": "Piel de piedra",
+   "icon": "🪨",
+   "rarity": "comun",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Habilidad: Escudo de piedra grande",
+   "fx": {
+    "grant": "piel_piedra"
+   }
+  },
+  {
+   "id": "hab_vendaje",
+   "name": "Vendaje",
+   "icon": "🩹",
+   "rarity": "comun",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Habilidad: Te curás a vos mismo",
+   "fx": {
+    "grant": "vendaje"
+   }
+  },
+  {
+   "id": "hab_torreta",
+   "name": "Torreta",
+   "icon": "🗼",
+   "rarity": "rara",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Habilidad: Plantás una torreta que dispara 20 s (2 cargas)",
+   "fx": {
+    "grant": "torreta"
+   }
+  },
+  {
+   "id": "hab_lobo",
+   "name": "Lobo espiritual",
+   "icon": "🐺",
+   "rarity": "rara",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Habilidad: Invocás un lobo que te sigue y pelea 15 s",
+   "fx": {
+    "grant": "lobo"
+   }
+  },
+  {
+   "id": "hab_esqueletos",
+   "name": "Esqueletos",
+   "icon": "💀",
+   "rarity": "rara",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Habilidad: Invocás 3 esqueletos 10 s",
+   "fx": {
+    "grant": "esqueletos"
+   }
+  },
+  {
+   "id": "forma_hierro",
+   "name": "Cuerpo de hierro",
+   "icon": "🛡",
+   "rarity": "forma",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Cuerpo a cuerpo · mucha vida y armadura · lento",
+   "fx": {
+    "form": {
+     "hp": 840,
+     "dmg": 40,
+     "as": 0.72,
+     "range": 1.7,
+     "ms": 5,
+     "armor": 30,
+     "regen": 6
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_agil",
+   "name": "Cuerpo ágil",
+   "icon": "🌪",
+   "rarity": "forma",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Cuerpo a cuerpo · rápido y ataca seguido",
+   "fx": {
+    "form": {
+     "hp": 610,
+     "dmg": 44,
+     "as": 0.98,
+     "range": 1.6,
+     "ms": 5.7,
+     "armor": 15,
+     "regen": 4
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_arquero",
+   "name": "Cuerpo de arquero",
+   "icon": "🏹",
+   "rarity": "forma",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "A distancia (7,5 m) · frágil",
+   "fx": {
+    "form": {
+     "hp": 550,
+     "dmg": 44,
+     "as": 0.95,
+     "range": 7.5,
+     "ms": 5,
+     "armor": 11,
+     "regen": 3
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_arcano",
+   "name": "Cuerpo arcano",
+   "icon": "🔮",
+   "rarity": "forma",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "A distancia (6,5 m) · +20 % de daño de habilidades",
+   "fx": {
+    "form": {
+     "hp": 570,
+     "dmg": 35,
+     "as": 0.75,
+     "range": 6.5,
+     "ms": 5,
+     "armor": 11,
+     "regen": 3
+    },
+    "stats": {
+     "abilPow": 0.2
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_bestia",
+   "name": "Cuerpo de bestia",
+   "icon": "🐺",
+   "rarity": "forma",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Cuerpo a cuerpo · 8 % de robo de vida",
+   "fx": {
+    "form": {
+     "hp": 700,
+     "dmg": 47,
+     "as": 0.85,
+     "range": 1.7,
+     "ms": 5.3,
+     "armor": 20,
+     "regen": 4
+    },
+    "stats": {
+     "ls": 0.08
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_espiritu",
+   "name": "Cuerpo espiritual",
+   "icon": "🌿",
+   "rarity": "forma",
+   "tags": [
+    "vida"
+   ],
+   "desc": "A distancia (6 m) · curas +25 %",
+   "fx": {
+    "form": {
+     "hp": 590,
+     "dmg": 34,
+     "as": 0.8,
+     "range": 6,
+     "ms": 5.2,
+     "armor": 13,
+     "regen": 5
+    },
+    "stats": {
+     "healPow": 0.25
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_sombra",
+   "name": "Cuerpo de sombra",
+   "icon": "🌑",
+   "rarity": "forma",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Cuerpo a cuerpo · 12 % de crítico · rápido",
+   "fx": {
+    "form": {
+     "hp": 570,
+     "dmg": 47,
+     "as": 0.9,
+     "range": 1.6,
+     "ms": 5.6,
+     "armor": 13,
+     "regen": 3
+    },
+    "stats": {
+     "crit": 0.12
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "forma_escarcha",
+   "name": "Cuerpo de escarcha",
+   "icon": "❄️",
+   "rarity": "forma",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "A distancia (6 m) · tus ataques ralentizan",
+   "fx": {
+    "form": {
+     "hp": 600,
+     "dmg": 38,
+     "as": 0.8,
+     "range": 6,
+     "ms": 5,
+     "armor": 15,
+     "regen": 4
+    },
+    "onHit": [
+     [
+      "frio",
+      1,
+      0.15,
+      1
+     ]
+    ]
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_almas",
+   "name": "Cosechador de almas",
+   "icon": "👻",
+   "rarity": "pasiva",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Pasiva: +3 de daño para siempre por cada derribo",
+   "fx": {
+    "souls": 3
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_hoja",
+   "name": "Hoja encantada",
+   "icon": "🗡",
+   "rarity": "pasiva",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Pasiva: Después de usar una habilidad, tu próximo ataque pega +70 %",
+   "fx": {
+    "spellblade": 0.7
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_tercer",
+   "name": "Tercer golpe",
+   "icon": "3️⃣",
+   "rarity": "pasiva",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Pasiva: Cada 3.er ataque pega +40 y ralentiza",
+   "fx": {
+    "every": {
+     "n": 3,
+     "bonus": 40,
+     "ratio": 0.3,
+     "status": [
+      "frio",
+      1.5,
+      0.35
+     ]
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_furia",
+   "name": "Furia",
+   "icon": "😤",
+   "rarity": "pasiva",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Pasiva: Más daño cuanto menos vida tenés (hasta +50 %)",
+   "fx": {
+    "rage": 1
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_ultimo",
+   "name": "Último aliento",
+   "icon": "🫁",
+   "rarity": "pasiva",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Pasiva: Con menos de 30 % de vida, escudo de 250 (cada 45 s)",
+   "fx": {
+    "trigger": {
+     "on": "lowhp",
+     "shield": 250,
+     "cd": 45
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_cazador",
+   "name": "Instinto cazador",
+   "icon": "🐾",
+   "rarity": "pasiva",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Pasiva: +25 % de daño a enemigos con cualquier estado",
+   "fx": {
+    "vsStatus": {
+     "any": 0.25
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_piedra",
+   "name": "Corazón de piedra",
+   "icon": "🪨",
+   "rarity": "pasiva",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "Pasiva: +20 de armadura y 30 % menos de aturdimientos",
+   "fx": {
+    "stats": {
+     "armor": 20
+    },
+    "tenacity": 0.3
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_fantasma",
+   "name": "Paso fantasma",
+   "icon": "💨",
+   "rarity": "pasiva",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Pasiva: Al derribar a alguien: invisible 2 s y +velocidad",
+   "fx": {
+    "trigger": {
+     "on": "takedown",
+     "invis": 2,
+     "buff": {
+      "ms": 0.4
+     },
+     "dur": 2,
+     "cd": 0
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_verdugo",
+   "name": "Verdugo",
+   "icon": "🪓",
+   "rarity": "pasiva",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Pasiva: Rematás a los héroes con menos de 10 % de vida",
+   "fx": {
+    "execBonus": 0.1
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_mente",
+   "name": "Mente rápida",
+   "icon": "🧠",
+   "rarity": "pasiva",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Pasiva: −15 % de recarga y +10 % de daño de habilidades",
+   "fx": {
+    "stats": {
+     "cdr": 0.15,
+     "abilPow": 0.1
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_naturaleza",
+   "name": "Fuerza natural",
+   "icon": "🌳",
+   "rarity": "pasiva",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Pasiva: Fuera de combate regenerás el triple",
+   "fx": {
+    "oocRegen": 3,
+    "stats": {
+     "regen": 3
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "pasiva_ascuas",
+   "name": "Corazón de ascuas",
+   "icon": "♨️",
+   "rarity": "pasiva",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Pasiva: Tus ataques y habilidades queman un poco",
+   "fx": {
+    "onHit": [
+     [
+      "quemar",
+      2,
+      8,
+      1
+     ]
+    ],
+    "mod": {
+     "slot": "all",
+     "addStatus": [
+      [
+       "quemar",
+       2,
+       8
+      ]
+     ]
+    }
+   },
+   "creacion": true
+  },
+  {
+   "id": "infierno",
+   "name": "Infierno",
+   "icon": "🌋",
+   "rarity": "legendaria",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Tus ataques queman el triple y +15 % de daño",
+   "fx": {
+    "stats": {
+     "dmg": 0.15
+    },
+    "onHit": [
+     [
+      "quemar",
+      3,
+      30,
+      1
+     ]
+    ]
+   },
+   "evolution": [
+    "golpe_ardiente",
+    "brasas"
+   ]
+  },
+  {
+   "id": "sol_negro",
+   "name": "Sol negro",
+   "icon": "🌞",
+   "rarity": "legendaria",
+   "tags": [
+    "fuego"
+   ],
+   "desc": "Todas tus habilidades lanzan además una bola de fuego",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "extraFire": true,
+     "dmgMul": 1.15
+    }
+   },
+   "evolution": [
+    "bola_fuego",
+    "hoguera"
+   ]
+  },
+  {
+   "id": "cero_absoluto",
+   "name": "Cero absoluto",
+   "icon": "🥶",
+   "rarity": "legendaria",
+   "tags": [
+    "hielo"
+   ],
+   "desc": "Cada 3.er ataque congela 1,5 s",
+   "fx": {
+    "every": {
+     "n": 3,
+     "status": [
+      "congelar",
+      1.5,
+      0.8
+     ]
+    }
+   },
+   "evolution": [
+    "toque_frio",
+    "permafrost"
+   ]
+  },
+  {
+   "id": "tormenta_polar",
+   "name": "Tormenta polar",
+   "icon": "🌨",
+   "rarity": "legendaria",
+   "tags": [
+    "hielo",
+    "rayo"
+   ],
+   "desc": "Tus rayos ralentizan y tus hielos electrizan: Superconducción a cada rato",
+   "fx": {
+    "onHit": [
+     [
+      "frio",
+      1.5,
+      0.3,
+      1
+     ],
+     [
+      "electrizar",
+      3,
+      0,
+      1
+     ]
+    ],
+    "stats": {
+     "abilPow": 0.2
+    }
+   },
+   "evolution": [
+    "nova_helada",
+    "cadena_rayos"
+   ]
+  },
+  {
+   "id": "dios_rayo",
+   "name": "Dios del rayo",
+   "icon": "⚡",
+   "rarity": "legendaria",
+   "tags": [
+    "rayo"
+   ],
+   "desc": "Cada 2.º ataque lanza un rayo a 4 enemigos",
+   "fx": {
+    "every": {
+     "n": 2,
+     "chain": 4,
+     "dmg": 60
+    }
+   },
+   "evolution": [
+    "sobrecarga",
+    "estatica"
+   ]
+  },
+  {
+   "id": "sangre_eterna",
+   "name": "Sangre eterna",
+   "icon": "🧛",
+   "rarity": "legendaria",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "+25 % de robo de vida en todo y +15 % de vida",
+   "fx": {
+    "stats": {
+     "ls": 0.25,
+     "hp": 0.15
+    },
+    "spellVamp": 1
+   },
+   "evolution": [
+    "colmillo",
+    "vampiro"
+   ]
+  },
+  {
+   "id": "berserker",
+   "name": "Berserker",
+   "icon": "😡",
+   "rarity": "legendaria",
+   "tags": [
+    "sangre"
+   ],
+   "desc": "Ira doble y +30 % de velocidad de ataque",
+   "fx": {
+    "rage": 1,
+    "stats": {
+     "as": 0.3
+    }
+   },
+   "evolution": [
+    "ira",
+    "pacto_sangre"
+   ]
+  },
+  {
+   "id": "fortaleza_viva",
+   "name": "Fortaleza viva",
+   "icon": "🏯",
+   "rarity": "legendaria",
+   "tags": [
+    "guardia"
+   ],
+   "desc": "+40 de armadura y devolvés 60 de daño",
+   "fx": {
+    "stats": {
+     "armor": 40
+    },
+    "trigger": {
+     "on": "hitTaken",
+     "thorns": 60,
+     "cd": 0
+    }
+   },
+   "evolution": [
+    "placas",
+    "espinas"
+   ]
+  },
+  {
+   "id": "ciclon",
+   "name": "Ciclón",
+   "icon": "🌀",
+   "rarity": "legendaria",
+   "tags": [
+    "viento"
+   ],
+   "desc": "Tus proyectiles atraviesan, vuelven y son el doble de grandes",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "pierce": true,
+     "returns": true,
+     "widthMul": 2
+    }
+   },
+   "evolution": [
+    "tornado",
+    "bumeran"
+   ]
+  },
+  {
+   "id": "fantasma",
+   "name": "Fantasma",
+   "icon": "👻",
+   "rarity": "legendaria",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Al matar o asistir: invisible 3 s y recargás todo",
+   "fx": {
+    "trigger": {
+     "on": "takedown",
+     "resetCd": true,
+     "invis": 3,
+     "cd": 0
+    }
+   },
+   "evolution": [
+    "velo",
+    "cazador"
+   ]
+  },
+  {
+   "id": "bosque_eterno",
+   "name": "Bosque eterno",
+   "icon": "🌳",
+   "rarity": "legendaria",
+   "tags": [
+    "vida"
+   ],
+   "desc": "Tu cura se recarga el doble de rápido y cura +60 %",
+   "fx": {
+    "stats": {
+     "healPow": 0.6
+    },
+    "mod": {
+     "slot": "all",
+     "cdMul": 0.7
+    }
+   },
+   "evolution": [
+    "arbol",
+    "cura"
+   ]
+  },
+  {
+   "id": "espejo",
+   "name": "Espejo arcano",
+   "icon": "🪞",
+   "rarity": "legendaria",
+   "tags": [
+    "sombra"
+   ],
+   "desc": "Todas tus habilidades se repiten",
+   "fx": {
+    "mod": {
+     "slot": "all",
+     "echo": 0.6
+    }
+   },
+   "evolution": [
+    "eco",
+    "sombra_doble"
+   ]
+  },
+  {
+   "id": "bendicion_coloso",
+   "name": "Bendición del Coloso",
+   "icon": "🗿",
+   "rarity": "legendaria",
+   "tags": [],
+   "desc": "Equipo: +15 % de daño y +15 % de vida",
+   "fx": {
+    "stats": {
+     "dmg": 0.15,
+     "hp": 0.15
+    }
+   },
+   "boss": true
+  },
+  {
+   "id": "corona",
+   "name": "Corona de la arena",
+   "icon": "👑",
+   "rarity": "legendaria",
+   "tags": [],
+   "desc": "+25 % de oro y experiencia, +10 % a todo",
+   "fx": {
+    "goldMul": 0.25,
+    "xpMul": 0.25,
+    "stats": {
+     "dmg": 0.1,
+     "hp": 0.1,
+     "as": 0.1
+    }
+   },
+   "boss": true
+  },
+  {
+   "id": "furia_coloso",
+   "name": "Furia del Coloso",
+   "icon": "💢",
+   "rarity": "legendaria",
+   "tags": [],
+   "desc": "+30 % de daño a torres y súbditos, +10 % de velocidad",
+   "fx": {
+    "structDmg": 0.3,
+    "stats": {
+     "ms": 0.1
+    }
+   },
+   "boss": true
+  },
+  {
+   "id": "vision",
+   "name": "Ojo que todo ve",
+   "icon": "👁",
+   "rarity": "legendaria",
+   "tags": [],
+   "desc": "+20 % de recarga y crítico",
+   "fx": {
+    "stats": {
+     "cdr": 0.2,
+     "crit": 0.2
+    }
+   },
+   "boss": true
+  }
+ ],
+ "evoluciones": [
+  {
+   "id": "infierno",
+   "needs": [
+    "golpe_ardiente",
+    "brasas"
+   ]
+  },
+  {
+   "id": "sol_negro",
+   "needs": [
+    "bola_fuego",
+    "hoguera"
+   ]
+  },
+  {
+   "id": "cero_absoluto",
+   "needs": [
+    "toque_frio",
+    "permafrost"
+   ]
+  },
+  {
+   "id": "tormenta_polar",
+   "needs": [
+    "nova_helada",
+    "cadena_rayos"
+   ]
+  },
+  {
+   "id": "dios_rayo",
+   "needs": [
+    "sobrecarga",
+    "estatica"
+   ]
+  },
+  {
+   "id": "sangre_eterna",
+   "needs": [
+    "colmillo",
+    "vampiro"
+   ]
+  },
+  {
+   "id": "berserker",
+   "needs": [
+    "ira",
+    "pacto_sangre"
+   ]
+  },
+  {
+   "id": "fortaleza_viva",
+   "needs": [
+    "placas",
+    "espinas"
+   ]
+  },
+  {
+   "id": "ciclon",
+   "needs": [
+    "tornado",
+    "bumeran"
+   ]
+  },
+  {
+   "id": "fantasma",
+   "needs": [
+    "velo",
+    "cazador"
+   ]
+  },
+  {
+   "id": "bosque_eterno",
+   "needs": [
+    "arbol",
+    "cura"
+   ]
+  },
+  {
+   "id": "espejo",
+   "needs": [
+    "eco",
+    "sombra_doble"
+   ]
+  }
+ ]
+}

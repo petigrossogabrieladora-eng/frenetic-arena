@@ -1,0 +1,213 @@
+{
+ "version": "A-006",
+ "etiquetas": {
+  "fuego": {
+   "name": "Fuego",
+   "icon": "🔥",
+   "color": "#f97316",
+   "s3": "Las quemaduras duran el doble y se contagian",
+   "s5": "Los enemigos quemados explotan al morir"
+  },
+  "hielo": {
+   "name": "Hielo",
+   "icon": "❄️",
+   "color": "#38bdf8",
+   "s3": "Tus ralentizaciones son un 50 % más fuertes",
+   "s5": "Los enemigos congelados reciben +30 % de daño"
+  },
+  "rayo": {
+   "name": "Rayo",
+   "icon": "⚡",
+   "color": "#facc15",
+   "s3": "Cada 4.º ataque encadena un rayo a 2 enemigos",
+   "s5": "Los rayos encadenados saltan el doble"
+  },
+  "sangre": {
+   "name": "Sangre",
+   "icon": "🩸",
+   "color": "#dc2626",
+   "s3": "+10 % de robo de vida",
+   "s5": "Rematás a los enemigos con menos del 12 % de vida"
+  },
+  "guardia": {
+   "name": "Guardia",
+   "icon": "🛡",
+   "color": "#94a3b8",
+   "s3": "Al usar una habilidad ganás un escudo pequeño",
+   "s5": "Devolvés el 25 % del daño cuerpo a cuerpo que recibís"
+  },
+  "viento": {
+   "name": "Viento",
+   "icon": "🌪",
+   "color": "#a3e635",
+   "s3": "+12 % de velocidad de movimiento",
+   "s5": "Tus saltos recargan un 40 % más rápido"
+  },
+  "sombra": {
+   "name": "Sombra",
+   "icon": "🌑",
+   "color": "#a78bfa",
+   "s3": "Al matar, quedás invisible 2 segundos",
+   "s5": "Daño crítico ×1,6 por la espalda"
+  },
+  "vida": {
+   "name": "Vida",
+   "icon": "🌿",
+   "color": "#4ade80",
+   "s3": "Regenerás vida y curás a aliados cercanos",
+   "s5": "Una vez por vida, al morir renacés con 40 % de vida"
+  }
+ },
+ "estados": {
+  "quemar": {
+   "name": "Quemado",
+   "tag": "fuego",
+   "color": 16347926
+  },
+  "frio": {
+   "name": "Ralentizado",
+   "tag": "hielo",
+   "color": 8246268
+  },
+  "congelar": {
+   "name": "Congelado",
+   "tag": "hielo",
+   "color": 12248829
+  },
+  "electrizar": {
+   "name": "Electrizado",
+   "tag": "rayo",
+   "color": 16638023
+  },
+  "sangrar": {
+   "name": "Sangrando",
+   "tag": "sangre",
+   "color": 12131356
+  },
+  "aturdir": {
+   "name": "Aturdido",
+   "tag": null,
+   "color": 16777215
+  },
+  "raiz": {
+   "name": "Enraizado",
+   "tag": "vida",
+   "color": 6660877
+  },
+  "marca": {
+   "name": "Marcado",
+   "tag": "sombra",
+   "color": 9133302
+  },
+  "empuje": {
+   "name": "Empujado",
+   "tag": "viento",
+   "color": 14285213
+  },
+  "silencio": {
+   "name": "Silenciado",
+   "tag": "sombra",
+   "color": 7153881
+  },
+  "miedo": {
+   "name": "Aterrado",
+   "tag": "sombra",
+   "color": 4988309
+  },
+  "provocar": {
+   "name": "Provocado",
+   "tag": "guardia",
+   "color": 16096779
+  }
+ },
+ "reacciones": [
+  {
+   "a": "frio",
+   "tag": "rayo",
+   "name": "Superconducción",
+   "desc": "Ralentizado + Rayo: aturde 1,2 s"
+  },
+  {
+   "a": "congelar",
+   "tag": "rayo",
+   "name": "Superconducción",
+   "desc": "Congelado + Rayo: aturde 1,2 s"
+  },
+  {
+   "a": "quemar",
+   "tag": "hielo",
+   "name": "Vapor",
+   "desc": "Quemado + Hielo: estalla en 90 de daño"
+  },
+  {
+   "a": "frio",
+   "tag": "fuego",
+   "name": "Vapor",
+   "desc": "Ralentizado + Fuego: estalla en 90 de daño"
+  },
+  {
+   "a": "quemar",
+   "tag": "viento",
+   "name": "Incendio",
+   "desc": "Quemado + Viento: el fuego salta a los cercanos"
+  },
+  {
+   "a": "sangrar",
+   "tag": "sombra",
+   "name": "Ejecución",
+   "desc": "Sangrando + Sombra: +15 % de la vida que le falta"
+  },
+  {
+   "a": "electrizar",
+   "tag": "hielo",
+   "name": "Superconducción",
+   "desc": "Electrizado + Hielo: aturde 1,2 s"
+  },
+  {
+   "a": "raiz",
+   "tag": "fuego",
+   "name": "Leña",
+   "desc": "Enraizado + Fuego: quemadura triple"
+  },
+  {
+   "a": "marca",
+   "tag": "sangre",
+   "name": "Herida abierta",
+   "desc": "Marcado + Sangre: sangra el doble"
+  }
+ ],
+ "rarezas": {
+  "comun": {
+   "name": "Común",
+   "color": "#cbd5e1"
+  },
+  "rara": {
+   "name": "Rara",
+   "color": "#38bdf8"
+  },
+  "epica": {
+   "name": "Épica",
+   "color": "#c084fc"
+  },
+  "legendaria": {
+   "name": "Legendaria",
+   "color": "#fbbf24"
+  },
+  "maldita": {
+   "name": "Maldita",
+   "color": "#ef4444"
+  },
+  "definitiva": {
+   "name": "Definitiva",
+   "color": "#f472b6"
+  },
+  "forma": {
+   "name": "Forma",
+   "color": "#34d399"
+  },
+  "pasiva": {
+   "name": "Pasiva",
+   "color": "#fb923c"
+  }
+ }
+}

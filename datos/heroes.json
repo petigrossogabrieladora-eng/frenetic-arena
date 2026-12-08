@@ -1,0 +1,190 @@
+{
+ "version": "A-006",
+ "arquetipos": {
+  "guerrero": {
+   "name": "Guerrero",
+   "icon": "⚔️",
+   "desc": "Cuerpo a cuerpo resistente. Fácil de jugar.",
+   "hp": 720,
+   "dmg": 48,
+   "as": 0.85,
+   "range": 1.6,
+   "ms": 5.2,
+   "armor": 22,
+   "regen": 4,
+   "q": "tajo",
+   "pref": [
+    "sangre",
+    "guardia",
+    "fuego"
+   ]
+  },
+  "tirador": {
+   "name": "Tirador",
+   "icon": "🏹",
+   "desc": "Ataca de lejos y rápido. Frágil.",
+   "hp": 560,
+   "dmg": 44,
+   "as": 1,
+   "range": 7.5,
+   "ms": 5,
+   "armor": 12,
+   "regen": 3,
+   "q": "flecha",
+   "pref": [
+    "rayo",
+    "viento",
+    "sangre"
+   ]
+  },
+  "mago": {
+   "name": "Mago",
+   "icon": "🔮",
+   "desc": "Habilidades fuertes de lejos.",
+   "hp": 580,
+   "dmg": 36,
+   "as": 0.75,
+   "range": 6.5,
+   "ms": 5,
+   "armor": 12,
+   "regen": 3,
+   "q": "orbe",
+   "pref": [
+    "fuego",
+    "hielo",
+    "rayo"
+   ]
+  },
+  "guardian": {
+   "name": "Guardián",
+   "icon": "🛡",
+   "desc": "Tanque que aturde y protege.",
+   "hp": 920,
+   "dmg": 44,
+   "as": 0.8,
+   "range": 1.7,
+   "ms": 5.1,
+   "armor": 32,
+   "regen": 6,
+   "q": "embestida",
+   "pref": [
+    "guardia",
+    "vida",
+    "hielo"
+   ]
+  },
+  "asesino": {
+   "name": "Asesino",
+   "icon": "🗡",
+   "desc": "Entra, mata y sale. Arriesgado.",
+   "hp": 570,
+   "dmg": 45,
+   "as": 0.9,
+   "range": 1.5,
+   "ms": 5.5,
+   "armor": 14,
+   "regen": 3,
+   "q": "paso",
+   "pref": [
+    "sombra",
+    "sangre",
+    "viento"
+   ]
+  },
+  "creado": {
+   "name": "Creado",
+   "icon": "✨",
+   "desc": "Lo armás vos con cartas.",
+   "hp": 620,
+   "dmg": 42,
+   "as": 0.8,
+   "range": 1.6,
+   "ms": 5.2,
+   "armor": 16,
+   "regen": 4,
+   "q": null,
+   "pref": []
+  }
+ },
+ "subditos": {
+  "melee": {
+   "hp": 320,
+   "dmg": 13,
+   "as": 0.8,
+   "range": 1.3,
+   "ms": 3.6,
+   "armor": 8,
+   "gold": 21,
+   "xp": 32,
+   "radius": 0.45
+  },
+  "ranged": {
+   "hp": 230,
+   "dmg": 17,
+   "as": 0.7,
+   "range": 6,
+   "ms": 3.6,
+   "armor": 0,
+   "gold": 16,
+   "xp": 26,
+   "radius": 0.4
+  },
+  "siege": {
+   "hp": 700,
+   "dmg": 38,
+   "as": 0.5,
+   "range": 7,
+   "ms": 3.2,
+   "armor": 15,
+   "gold": 45,
+   "xp": 60,
+   "radius": 0.65,
+   "structMul": 2
+  },
+  "torreta": {
+   "hp": 260,
+   "dmg": 22,
+   "as": 1,
+   "range": 6.5,
+   "ms": 0,
+   "armor": 20,
+   "gold": 0,
+   "xp": 0,
+   "radius": 0.5
+  },
+  "lobo": {
+   "hp": 380,
+   "dmg": 24,
+   "as": 1,
+   "range": 1.4,
+   "ms": 6,
+   "armor": 15,
+   "gold": 0,
+   "xp": 0,
+   "radius": 0.5
+  },
+  "esqueleto": {
+   "hp": 140,
+   "dmg": 14,
+   "as": 1.1,
+   "range": 1.3,
+   "ms": 5.2,
+   "armor": 5,
+   "gold": 0,
+   "xp": 0,
+   "radius": 0.4
+  },
+  "golem": {
+   "hp": 1400,
+   "dmg": 60,
+   "as": 0.7,
+   "range": 1.8,
+   "ms": 4.6,
+   "armor": 40,
+   "gold": 0,
+   "xp": 0,
+   "radius": 0.9,
+   "structMul": 1.5
+  }
+ }
+}
