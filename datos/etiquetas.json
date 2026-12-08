@@ -1,61 +1,69 @@
 {
- "version": "A-006",
+ "version": "A-007",
  "etiquetas": {
   "fuego": {
    "name": "Fuego",
    "icon": "🔥",
    "color": "#f97316",
    "s3": "Las quemaduras duran el doble y se contagian",
-   "s5": "Los enemigos quemados explotan al morir"
+   "s6": "Los enemigos quemados explotan al morir",
+   "s9": "Tus quemaduras hacen el doble de daño"
   },
   "hielo": {
    "name": "Hielo",
    "icon": "❄️",
    "color": "#38bdf8",
    "s3": "Tus ralentizaciones son un 50 % más fuertes",
-   "s5": "Los enemigos congelados reciben +30 % de daño"
+   "s6": "Los enemigos congelados reciben +30 % de daño",
+   "s9": "Los congelados reciben +60 % de daño (en vez de 30 %)"
   },
   "rayo": {
    "name": "Rayo",
    "icon": "⚡",
    "color": "#facc15",
    "s3": "Cada 4.º ataque encadena un rayo a 2 enemigos",
-   "s5": "Los rayos encadenados saltan el doble"
+   "s6": "Los rayos encadenados saltan el doble",
+   "s9": "Cada 2.º ataque encadena un rayo (en vez de cada 4.º)"
   },
   "sangre": {
    "name": "Sangre",
    "icon": "🩸",
    "color": "#dc2626",
    "s3": "+10 % de robo de vida",
-   "s5": "Rematás a los enemigos con menos del 12 % de vida"
+   "s6": "Rematás a los enemigos con menos del 12 % de vida",
+   "s9": "Rematás a los enemigos con menos del 20 % de vida"
   },
   "guardia": {
    "name": "Guardia",
    "icon": "🛡",
    "color": "#94a3b8",
    "s3": "Al usar una habilidad ganás un escudo pequeño",
-   "s5": "Devolvés el 25 % del daño cuerpo a cuerpo que recibís"
+   "s6": "Devolvés el 25 % del daño cuerpo a cuerpo que recibís",
+   "s9": "Devolvés el 50 % del daño cuerpo a cuerpo"
   },
   "viento": {
    "name": "Viento",
    "icon": "🌪",
    "color": "#a3e635",
    "s3": "+12 % de velocidad de movimiento",
-   "s5": "Tus saltos recargan un 40 % más rápido"
+   "s6": "Tus saltos recargan un 40 % más rápido",
+   "s9": "Tus saltos recargan un 65 % más rápido"
   },
   "sombra": {
    "name": "Sombra",
    "icon": "🌑",
    "color": "#a78bfa",
    "s3": "Al matar, quedás invisible 2 segundos",
-   "s5": "Daño crítico ×1,6 por la espalda"
+   "s6": "Daño crítico ×1,6 por la espalda",
+   "s9": "Daño crítico ×2,2 por la espalda"
   },
   "vida": {
    "name": "Vida",
    "icon": "🌿",
    "color": "#4ade80",
    "s3": "Regenerás vida y curás a aliados cercanos",
-   "s5": "Una vez por vida, al morir renacés con 40 % de vida"
+   "s6": "Una vez por vida, al morir renacés con 40 % de vida",
+   "s9": "Renacés cada 90 s con 80 % de vida"
   }
  },
  "estados": {
@@ -125,25 +133,25 @@
    "a": "frio",
    "tag": "rayo",
    "name": "Superconducción",
-   "desc": "Ralentizado + Rayo: aturde 1,2 s"
+   "desc": "Ralentizado + Rayo: aturde 1,8 s"
   },
   {
    "a": "congelar",
    "tag": "rayo",
    "name": "Superconducción",
-   "desc": "Congelado + Rayo: aturde 1,2 s"
+   "desc": "Congelado + Rayo: aturde 1,8 s"
   },
   {
    "a": "quemar",
    "tag": "hielo",
    "name": "Vapor",
-   "desc": "Quemado + Hielo: estalla en 90 de daño"
+   "desc": "Quemado + Hielo: estalla en 180 de daño"
   },
   {
    "a": "frio",
    "tag": "fuego",
    "name": "Vapor",
-   "desc": "Ralentizado + Fuego: estalla en 90 de daño"
+   "desc": "Ralentizado + Fuego: estalla en 180 de daño"
   },
   {
    "a": "quemar",
@@ -155,13 +163,13 @@
    "a": "sangrar",
    "tag": "sombra",
    "name": "Ejecución",
-   "desc": "Sangrando + Sombra: +15 % de la vida que le falta"
+   "desc": "Sangrando + Sombra: +30 % de la vida que le falta"
   },
   {
    "a": "electrizar",
    "tag": "hielo",
    "name": "Superconducción",
-   "desc": "Electrizado + Hielo: aturde 1,2 s"
+   "desc": "Electrizado + Hielo: aturde 1,8 s"
   },
   {
    "a": "raiz",
@@ -173,7 +181,7 @@
    "a": "marca",
    "tag": "sangre",
    "name": "Herida abierta",
-   "desc": "Marcado + Sangre: sangra el doble"
+   "desc": "Marcado + Sangre: sangra el triple"
   }
  ],
  "rarezas": {

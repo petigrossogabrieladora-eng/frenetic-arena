@@ -1,5 +1,5 @@
 {
- "version": "A-006",
+ "version": "A-007",
  "cartas": [
   {
    "id": "brasas",
@@ -1563,10 +1563,11 @@
    "icon": "💪",
    "rarity": "comun",
    "tags": [],
-   "desc": "+10 % de daño",
+   "desc": "+14 % de daño y +4 de armadura",
    "fx": {
     "stats": {
-     "dmg": 0.1
+     "dmg": 0.14,
+     "armor": 4
     }
    }
   },
@@ -1576,10 +1577,11 @@
    "icon": "❤️",
    "rarity": "comun",
    "tags": [],
-   "desc": "+12 % de vida",
+   "desc": "+18 % de vida y +2 de regeneración",
    "fx": {
     "stats": {
-     "hp": 0.12
+     "hp": 0.18,
+     "regen": 2
     }
    }
   },
@@ -1589,10 +1591,11 @@
    "icon": "🧠",
    "rarity": "comun",
    "tags": [],
-   "desc": "+12 % de reducción de recarga",
+   "desc": "+15 % de reducción de recarga y +8 % de daño de habilidades",
    "fx": {
     "stats": {
-     "cdr": 0.12
+     "cdr": 0.15,
+     "abilPow": 0.08
     }
    }
   },
@@ -1839,7 +1842,7 @@
    "icon": "🎯",
    "rarity": "definitiva",
    "tags": [],
-   "desc": "Definitiva (R): zona de 3 s",
+   "desc": "Definitiva (R): zona de 3.5 s",
    "fx": {
     "grant": "lluvia",
     "slot": "R"
@@ -2366,7 +2369,7 @@
    "id": "hab_etereo",
    "name": "Forma etérea",
    "icon": "👻",
-   "rarity": "epica",
+   "rarity": "rara",
    "tags": [
     "sombra"
    ],
@@ -2955,8 +2958,8 @@
     }
    },
    "evolution": [
-    "nova_helada",
-    "cadena_rayos"
+    "escarcha",
+    "estatica"
    ]
   },
   {
@@ -3221,8 +3224,8 @@
   {
    "id": "tormenta_polar",
    "needs": [
-    "nova_helada",
-    "cadena_rayos"
+    "escarcha",
+    "estatica"
    ]
   },
   {

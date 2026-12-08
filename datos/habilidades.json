@@ -1,5 +1,5 @@
 {
- "version": "A-006",
+ "version": "A-007",
  "habilidades": {
   "tajo": {
    "name": "Tajo",
@@ -504,13 +504,22 @@
    "icon": "🎯",
    "kind": "zona",
    "ult": true,
-   "dmg": 55,
-   "ratio": 0.5,
-   "cd": 55,
+   "dmg": 70,
+   "ratio": 0.6,
+   "cd": 50,
    "range": 14,
-   "radius": 5,
-   "dur": 3,
-   "tags": []
+   "radius": 5.5,
+   "dur": 3.5,
+   "status": [
+    [
+     "frio",
+     1,
+     0.3
+    ]
+   ],
+   "tags": [
+    "viento"
+   ]
   },
   "garfio": {
    "name": "Garfio",
