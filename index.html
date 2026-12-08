@@ -49,7 +49,7 @@ kbd{font-size:10px;background:rgba(255,255,255,.15);border-radius:3px;padding:0 
 #stats{font-size:11px;opacity:.85;margin-top:3px}
 #syns{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .sy{font-size:12px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid var(--c)}
-.sy.l3{background:color-mix(in srgb,var(--c) 45%,transparent)}.sy.l5{background:var(--c);color:#111;font-weight:800}
+.sy.l3{background:color-mix(in srgb,var(--c) 45%,transparent)}.sy.l5{background:var(--c);color:#111;font-weight:800}.sy.l9{box-shadow:0 0 8px var(--c);outline:2px solid #fff}
 #abils{display:flex;gap:6px}
 .ab{position:relative;width:58px;height:58px;border-radius:12px;background:#1e293b;border:2px solid #475569;overflow:hidden;display:grid;place-items:center;touch-action:none}
 .ab.ready{border-color:#fde68a}.ab.empty{opacity:.45;border-style:dashed}
@@ -186,18 +186,18 @@ body.touch #cards{top:6px;width:min(98vw,700px);z-index:12}body.touch #cardsMin{
   <button class="big" id="friendsBtn" style="background:#7c3aed">👥 Jugar con amigos (online)</button>
   <details class="news" open><summary>🆕 Novedades de la versión <b id="verTxt"></b></summary>
   <ul>
-  <li><b>👥 Jugar con amigos online</b> (nuevo): creás una sala, les pasás el código y entran desde la PC o el celular. Los lugares libres los ocupan bots. Al final, cada uno deja su opinión.</li>
-  <li><b>✨ Modo Creación:</b> no hay héroes: armás tu personaje con cartas. Elegís la primera habilidad, una pasiva y la forma del cuerpo, y el resto llega subiendo de nivel. Tu personaje cambia de aspecto según lo que armes.</li>
-  <li><b>55 habilidades como cartas:</b> ganchos, muros, teletransporte, trampas invisibles, torretas, lobos, esqueletos, miedo, provocar, silencio, intocable, saltos que se recargan al matar… y 15 definitivas (una pega a todo el mapa).</li>
-  <li><b>12 pasivas y 8 formas de cuerpo</b> (de cerca o de lejos, tanque o ágil).</li>
-  <li><b>Mapa clásico:</b> 3 carriles (arriba, medio y abajo), río en diagonal, jungla en cuatro zonas, 3 torres por carril y 2 frente al núcleo.</li>
-  <li><b>🐉 La Sierpe</b> en el río de abajo (desde el minuto 2:30): carta rara para todo el equipo. El <b>🗿 Coloso</b> ahora vive en el río de arriba.</li>
-  <li>El <b>Modo Clásico</b> sigue igual, con el mapa nuevo.</li>
-  </ul></details>
+  <li><b>Sinergias en 3 niveles:</b> 3, 6 y 9 cartas de una etiqueta. La de 9 es un premio grande y cuesta llegar.</li>
+  <li><b>Menos cartas, más importantes:</b> después del nivel 6 ganás carta solo en los niveles pares, y hay 2 ofrendas por partida.</li>
+  <li><b>La rareza importa:</b> altares y ofrendas aseguran una carta rara entre las 3, no las 3.</li>
+  <li><b>Combos más fuertes y especiales:</b> pegan el doble, pero cada uno puede salir sobre el mismo enemigo una vez cada 6 s.</li>
+  <li><b>Pista de evolución:</b> a veces te ofrecen la pieza que te falta para una evolución.</li>
+  <li>Cartas flojas mejoradas (Fuerza, Robustez, Concentración, Lluvia de flechas, Forma etérea, Tormenta polar).</li>
+  <li>También: online con amigos, app instalable, Modo Creación y mapa de 3 carriles.</li>
+</ul></details>
   <div class="help"><b>Objetivo:</b> destruir el núcleo rival. Las torres protegen en orden (🔒 = todavía no se puede atacar).<br>
   <b>PC:</b> clic derecho mover/atacar · <kbd>A</kbd>+clic atacar en movimiento · <kbd>S</kbd> parar · <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> habilidades hacia el cursor (mantener para ver el alcance) · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> elegir carta · <kbd>T</kbd> otras 3 · <kbd>C</kbd> mazo · <kbd>B</kbd> ofrenda en la fuente · rueda zoom · <kbd>F2</kbd> laboratorio.<br>
   <b>Celular:</b> joystick con el pulgar izquierdo · ⚔️ ataca · tocá una habilidad para apuntar sola o arrastrala para apuntar.<br>
-  <b>Cartas:</b> 3 de la misma etiqueta = sinergia, 5 = sinergia fuerte. Dos cartas compatibles se fusionan en una evolución. Matar a un héroe te deja copiarle una carta, y cortar una racha da oro extra. Los altares 💎 de la jungla y el Coloso 🗿 del centro dan cartas mejores.</div>
+  <b>Cartas:</b> 3, 6 y 9 cartas de la misma etiqueta activan sinergias cada vez más fuertes. Dos cartas compatibles se fusionan en una evolución. Matar a un héroe te deja copiarle una carta, y cortar una racha da oro extra. Los altares 💎 de la jungla y el Coloso 🗿 del centro dan cartas mejores.</div>
 </div></div>
 <div class="screen" id="pause"><div class="panel" style="max-width:340px"><h1>Pausa</h1><button class="big" id="resumeBtn">▶ Seguir</button><button class="big" id="restartBtn" style="background:#b45309">↺ Volver al inicio</button><button class="big" id="soundBtn" style="background:#334155">Sonido: sí</button></div></div>
 <div class="screen" id="lobby"><div class="panel" style="max-width:520px">

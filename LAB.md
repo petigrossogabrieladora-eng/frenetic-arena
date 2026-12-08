@@ -20,6 +20,8 @@ Para jugar: abrí `iniciar.bat` (puerto **8020**). Los otros labs siguen intacto
 | A-003 | 2026-12-07 | **Balance**: la ofrenda sube 200 de oro con cada compra; el botín **copia** una carta (la víctima no la pierde) y solo si la víctima era de tu nivel o más, o si tu equipo va perdiendo; cortar una racha da +100 de oro por cada muerte de la racha (hasta 600); Electrizar da +20 % de daño de Rayo y con Hielo hace Superconducción; Asesino más débil, Guardián y Mago más fuertes. | Si ir ganando no te regala tantas cartas, las partidas se pueden remontar y se deciden más tarde |
 | A-004 | 2026-12-08 | **Modo Creación** (sin héroes: armás tu personaje con cartas; armado inicial de habilidad Q + pasiva + forma) · 55 habilidades como cartas (ganchos, muros, teletransporte, trampas, invocaciones, miedo, provocar, silencio, intocable…) · 15 definitivas · 12 pasivas · 8 formas · **mapa clásico de 3 carriles** con río, Sierpe y Coloso · bots que cierran la partida | Si el personaje no se elige sino que se inventa, cada partida se siente propia y distinta |
 | A-005 | 2026-12-08 | **Online con amigos (etapa 1, gratis)**: salas con código, el navegador del anfitrión corre la partida, los amigos se conectan desde PC o celular, los lugares libres son bots, equipos mezclados o todos contra bots. Opinión al final de cada partida y descarga de datos de todos. Ver `GUIA_ONLINE.md` | Si jugar con amigos es divertido, vale la pena invertir en servidor y en un motor grande |
+| A-006 | 2026-12-08 | **App instalable** (ícono, pantalla completa, botón «Instalar como app») · **QR en la sala** para entrar desde el celular · link con `?sala=CÓDIGO` · el juego pasó al puerto 8030 | Si entrar y jugar desde el celular es tan fácil como abrir una app, más amigos lo prueban |
+| A-007 | 2026-12-08 | **Reglas de las mecánicas acomodadas**: sinergias en 3, 6 y 9 · después del nivel 6 carta solo en niveles pares · 2 ofrendas por partida · altares y ofrendas aseguran 1 rara (no 3) · combos el doble de fuertes con espera de 6 s por enemigo · menos empuje a tu etiqueta principal · pista de evolución · 7 cartas flojas arregladas · torres 1050, núcleo 2500, muerte súbita a los 9 min | Si cada carta pesa más y las sinergias cuestan, elegir es una decisión de verdad y no un trámite |
 
 Para jugar una versión vieja: `http://localhost:8020/versiones/<versión>/index.html`.
 
@@ -158,6 +160,30 @@ Evoluciones:
 2. ¿Se sintió fluido o con saltos?
 3. ¿Fue más divertido que contra bots?
 4. ¿Qué votaron en las caritas del final?
+
+## Preparado para Unity (A-006)
+- `datos/`: todas las cartas, habilidades, formas, pasivas, etiquetas, estados, reacciones, mapa y parámetros en JSON. Se regeneran con `node tools/exportar_datos.mjs`.
+- `GUIA_UNITY.md`: qué significa cada dato, cómo armar el juego en Unity (simulación separada del dibujo), qué lo haría más entretenido y en qué orden pasarlo.
+- Regla: cada idea que funcione en el laboratorio se pasa a Unity actualizando `datos/`.
+
+## A-007 · Reglas de las mecánicas (24 partidas de Creación, antes → después)
+| | A-006 | A-007 |
+|---|---|---|
+| Cartas por héroe a los 10 min / al final | 17,7 / 19,8 | 13,8 / 15,4 |
+| Ofrendas por partida | 46 | 20 |
+| Comunes / raras / épicas por partida | 35 / 80 / 28 | 31 / 51 / 21 |
+| Héroes que llegan a sinergia 6 / 9 | 100 % / 92 % | 89 % / 26 % |
+| Combos por partida | 165 | 102 |
+| Evoluciones por partida | 6 | 4,6 |
+| Cartas que nadie elige | 7 | 2 |
+| Duración | 11,6 min | 12,6 min |
+- Clásico: 14,4 min de duración media (se alargó con menos cartas); a revisar si se juega ese modo.
+- La Corona sigue sin elegirse porque el Coloso casi no se pelea: pendiente.
+
+## Publicado
+- **Frenetic Arena** en internet: https://petigrossogabrieladora-eng.github.io/frenetic-arena/ (repositorio `petigrossogabrieladora-eng/frenetic-arena`, GitHub Pages desde la rama main).
+- En Android: abrir en Chrome → **📲 Instalar como app**. Las salas online funcionan desde ese link para amigos en cualquier lugar.
+- Para actualizar: subir los archivos cambiados al repositorio; la página se actualiza sola en uno o dos minutos.
 
 ## Devoluciones
 - 2026-12-08 · A-003: "ahora sí me gustó… es re entretenido". Pide analizarlo bien antes de seguir sumando.
