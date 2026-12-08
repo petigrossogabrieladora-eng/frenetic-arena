@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Frenetic Arena</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="icons/icono-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Frenetic Arena">
+<script src="./lib/peerjs.min.js"></script>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body.targeting canvas#game{cursor:crosshair}
+button{font:inherit;color:inherit;cursor:pointer}
+kbd{font-size:10px;background:rgba(255,255,255,.15);border-radius:3px;padding:0 4px;margin-left:4px}
+.hud{position:fixed;pointer-events:none;z-index:5}
+.hud *{pointer-events:auto}
+#top{top:6px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+#score{background:rgba(10,15,30,.82);padding:4px 14px;border-radius:10px;font-size:17px;pointer-events:none}
+#score .clock{opacity:.8;margin-left:8px;font-size:14px}
+#score .sd{background:#b91c1c;padding:1px 6px;border-radius:6px;font-size:12px;margin-left:6px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+#teams{display:flex;gap:16px;pointer-events:none}
+.tm{display:flex;gap:3px}.tm .hp{position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid}
+.tm.t0 .hp{border-color:#3b82f6;background:rgba(30,58,138,.7)}.tm.t1 .hp{border-color:#ef4444;background:rgba(127,29,29,.7)}
+.tm .hp.me{box-shadow:0 0 0 2px #4ade80}.tm .hp.dead{filter:grayscale(1);opacity:.55}
+.tm .hp i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:9px;background:#111827;border-radius:6px;padding:0 3px}
+#msgs{position:fixed;bottom:112px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:6;pointer-events:none;width:min(92vw,620px)}
+.msg{background:rgba(10,15,30,.86);padding:5px 12px;border-radius:8px;font-size:14px;transition:opacity .5s;text-align:center}
+.msg.out{opacity:0}.msg.good{border-left:4px solid #4ade80}.msg.bad{border-left:4px solid #f87171}.msg.gold{border-left:4px solid #fde047;color:#fef08a}.msg.syn{border-left:4px solid #a78bfa}
+#bottom{left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px}
+#hero{background:rgba(10,15,30,.86);border-radius:12px;padding:8px 10px;width:300px}
+.bar{position:relative;height:16px;background:#1f2937;border-radius:5px;overflow:hidden;margin-bottom:3px}
+.bar>div{position:absolute;top:0;bottom:0;left:0}
+#hpFill{background:linear-gradient(#4ade80,#16a34a)}#shFill{background:rgba(226,232,240,.7);left:auto;right:0}
+#hpTxt{position:absolute;inset:0;font-size:11px;display:grid;place-items:center;text-shadow:0 1px 2px #000}
+.xbar{height:5px;background:#1f2937;border-radius:3px;overflow:hidden;margin-bottom:4px}#xpFill{height:100%;background:#a78bfa}
+.row{display:flex;align-items:center;gap:8px;font-size:13px}
+#lvl{background:#fde68a;color:#111;border-radius:6px;padding:0 6px;font-weight:800}
+#stats{font-size:11px;opacity:.85;margin-top:3px}
+#syns{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.sy{font-size:12px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid var(--c)}
+.sy.l3{background:color-mix(in srgb,var(--c) 45%,transparent)}.sy.l5{background:var(--c);color:#111;font-weight:800}
+#abils{display:flex;gap:6px}
+.ab{position:relative;width:58px;height:58px;border-radius:12px;background:#1e293b;border:2px solid #475569;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.ab.ready{border-color:#fde68a}.ab.empty{opacity:.45;border-style:dashed}
+.ab .ai{font-size:26px}.ab .k{position:absolute;left:3px;top:1px;font-size:10px;opacity:.75}
+.ab .cdo{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65)}.ab .cdv{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:18px;text-shadow:0 1px 3px #000}
+#side{display:flex;flex-direction:column;gap:5px}
+.sbtn{background:rgba(10,15,30,.86);border:1px solid #475569;border-radius:9px;padding:6px 10px;font-size:13px}
+.sbtn.dis,#offerBtn.dis{opacity:.45}
+#offerBtn{display:none;background:#7c3aed;border-color:#c4b5fd}
+#atkBtn{display:none}
+#mini{position:fixed;right:8px;bottom:8px;width:170px;height:170px;border:2px solid #475569;border-radius:8px;z-index:5;background:#2f4f2a}
+#menuBtn{position:fixed;top:8px;left:8px;z-index:6}
+#labBtn{position:fixed;top:8px;right:8px;z-index:6;background:#0f766e;border:1px solid #5eead4;border-radius:8px;padding:5px 10px;font-weight:800}
+#dead{display:none;position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:26px;font-weight:800;background:rgba(0,0,0,.6);padding:10px 22px;border-radius:12px;z-index:5;pointer-events:none}
+/* cartas */
+#cards{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:8;display:none;background:rgba(8,12,24,.82);border:1px solid #334155;border-radius:16px;padding:10px 12px;width:min(96vw,760px)}
+#cards.show{display:block}#cards.min{display:none}
+.ctitle{text-align:center;font-weight:800;font-size:17px;margin-bottom:8px;color:#fde68a}.ctitle .more{font-size:12px;background:#7c3aed;color:#fff;padding:1px 6px;border-radius:6px}
+.crow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{position:relative;background:linear-gradient(#1e293b,#0f172a);border:2px solid var(--rc);border-radius:12px;padding:6px 8px;cursor:pointer;min-height:128px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .12s}
+.card:hover{transform:translateY(-4px);box-shadow:0 6px 20px color-mix(in srgb,var(--rc) 50%,transparent)}
+.card.r-legendaria,.card.r-evolucion{box-shadow:0 0 18px var(--rc)}
+.card.r-maldita{background:linear-gradient(#3b0a2a,#140510)}
+.ck{position:absolute;top:4px;left:7px;font-size:11px;opacity:.6}
+.ci{font-size:28px}.cn{font-weight:800;font-size:15px}.cr{font-size:10px;color:var(--rc);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.cd{font-size:12.5px;line-height:1.3;opacity:.95}
+.ctype{font-size:10.5px;color:#93c5fd;margin-top:4px;font-weight:700}.cwarn{font-size:11px;color:#fca5a5;margin-top:3px;font-weight:700}.cdiff{font-size:11.5px;color:#bbf7d0;margin-top:4px;text-align:left;line-height:1.35;background:rgba(22,101,52,.25);border-radius:6px;padding:3px 5px;width:100%}.cgl{font-size:10.5px;color:#cbd5e1;margin-top:4px;text-align:left;line-height:1.35;opacity:.9;width:100%}
+#tip{position:fixed;z-index:40;display:none;max-width:300px;background:rgba(8,12,24,.97);border:1px solid #64748b;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.4;pointer-events:none}#tip .ok{color:#86efac;font-weight:700}#tip .off{opacity:.6}
+.evo{font-size:10.5px;color:#fde047;margin-top:4px}.syn{font-size:11px;color:#c4b5fd;margin-top:3px}
+.tgs{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:auto;padding-top:5px}.tg{font-size:10px;color:#111;border-radius:5px;padding:0 4px;font-weight:700}
+.cbtns{display:flex;gap:8px;justify-content:center;margin-top:8px}.cbtns button{background:#1e293b;border:1px solid #475569;border-radius:8px;padding:6px 12px}.cbtns .dis{opacity:.45}
+#cardsMin{display:none;position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:7;background:#7c3aed;border:2px solid #c4b5fd;border-radius:10px;padding:7px 14px;font-weight:800;animation:pulse 1.2s infinite}
+/* mazo */
+#deck{position:fixed;inset:5vh 5vw;z-index:9;background:rgba(8,12,24,.96);border:1px solid #334155;border-radius:14px;padding:12px 16px;overflow:auto;display:none}#deck.show{display:block}
+#deck h2{margin:0 0 6px}#deck h3{margin:12px 0 6px;color:#fde68a}#deckClose{position:sticky;top:0;float:right;background:#334155;border:0;border-radius:8px;padding:5px 12px}
+.dsyn{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px;font-size:12px}.dsr{opacity:.6}.dsr.on{opacity:1}.dsr .ok{color:#86efac;font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.dgrid .card{min-height:0;cursor:default;font-size:90%}.dgrid .card:hover{transform:none}
+.dgrid.small{display:flex;flex-wrap:wrap;gap:4px}.mini{font-size:12px;border:1px solid var(--rc);border-radius:6px;padding:1px 5px}
+.book{display:flex;flex-wrap:wrap;gap:4px}.bk{font-size:12px;background:#1e293b;border-radius:6px;padding:2px 6px;opacity:.6}.bk.on{opacity:1;border:1px solid #fde047}
+/* pantallas */
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,8,18,.55);padding:10px}.screen.show{display:flex}
+.panel{background:rgba(10,15,30,.95);border:1px solid #334155;border-radius:16px;padding:18px 20px;max-width:760px;width:100%;max-height:94vh;overflow:auto}
+.panel h1{margin:0;font-size:30px;color:#fde68a}.panel .sub{opacity:.8;margin:4px 0 12px}
+#archs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.arch{background:#1e293b;border:2px solid #334155;border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}.arch.on{border-color:#4ade80;background:#14532d}
+.arch .ai{font-size:30px}.arch small{font-size:11px;opacity:.8;text-align:center}
+.inp{display:block;width:100%;margin:4px 0 8px;padding:9px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}.qr{display:flex;justify-content:center;margin:6px 0}.qr svg{background:#fff;border-radius:10px;width:200px;height:200px}.copy{display:flex;gap:6px;align-items:center}.copy .inp{margin:0;font-size:12px}.copy button{background:#1e293b;border:1px solid #475569;border-radius:8px;padding:8px 10px;white-space:nowrap}
+.code{font-size:30px;font-weight:900;letter-spacing:.12em;text-align:center;color:#fde68a}#lobStatus{margin:8px 0;font-size:13px;color:#86efac}#lobStatus.bad{color:#fca5a5}#lobPlayers{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;background:#1e293b;border:2px solid #334155;border-radius:9px;padding:7px;font-size:15px}.seg button.on{border-color:#fde68a;background:#3f3a1a}
+.fb{margin-top:12px;background:#111827;border:1px solid #334155;border-radius:10px;padding:8px 10px}.fb textarea{width:100%;height:56px;background:#0f172a;color:#fff;border:1px solid #374151;border-radius:6px;margin-top:6px}.fb .lbtns button{background:#1e293b;border:1px solid #475569;border-radius:7px;padding:6px 10px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#modes button{background:#1e293b;border:2px solid #334155;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px}#modes button.on{border-color:#a78bfa;background:#2e1065}#modes small{font-size:11.5px;opacity:.8}
+.crea{font-size:13px;line-height:1.45;background:#1e1b4b;border:1px solid #6d28d9;border-radius:10px;padding:8px 10px}
+#draft{z-index:25;background:rgba(5,8,18,.7)}#draft .crow{margin-top:6px}
+#diff{display:flex;gap:6px;margin:10px 0}#diff button{flex:1;background:#1e293b;border:2px solid #334155;border-radius:9px;padding:6px}#diff button.on{border-color:#fde68a}
+.big{display:block;width:100%;background:#16a34a;border:0;border-radius:12px;padding:12px;font-size:20px;font-weight:800;margin-top:8px}
+.news{margin-top:10px;background:#0f2a1d;border:1px solid #16a34a;border-radius:10px;padding:6px 10px;font-size:13px}.news summary{cursor:pointer;color:#86efac}.news ul{margin:6px 0 0;padding-left:18px;line-height:1.45}.news .g{color:#bbf7d0}
+#ver{position:fixed;left:50px;top:12px;z-index:6;font-size:11px;opacity:.6;pointer-events:none}
+.help{font-size:12.5px;opacity:.85;line-height:1.45;margin-top:10px}
+#endTitle.win{color:#86efac}#endTitle.lose{color:#fca5a5}
+table.decks{width:100%;border-collapse:collapse;font-size:12px}table.decks td{padding:3px 5px;border-bottom:1px solid #1f2937}tr.t0 td:first-child{border-left:4px solid #3b82f6}tr.t1 td:first-child{border-left:4px solid #ef4444}
+.small{font-size:12px;opacity:.8}
+/* laboratorio */
+#lab{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:30;background:rgba(8,12,24,.97);border-left:2px solid #0f766e;transform:translateX(105%);transition:transform .2s;overflow:auto;padding:10px 12px}
+#lab.open{transform:none}#lab h2{margin:0 0 6px;color:#5eead4;font-size:18px}#labClose{float:right;background:#334155;border:0;border-radius:6px;padding:3px 10px}
+#lab details{border:1px solid #1f2937;border-radius:8px;margin:5px 0;padding:4px 8px}#lab summary{cursor:pointer;font-weight:700}
+.lr{display:grid;grid-template-columns:1fr 90px 64px;gap:5px;align-items:center;font-size:12px;margin:3px 0}.lr input[type=number]{width:64px;background:#111827;color:#fff;border:1px solid #374151;border-radius:4px}
+.lbtns{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.lbtns button,#lab select{background:#1e293b;border:1px solid #475569;border-radius:6px;padding:4px 8px;font-size:12px;color:#fff}
+#lab select#labCard{width:100%}#labJson{width:100%;height:70px;background:#111827;color:#fff;border:1px solid #374151;border-radius:6px;font-size:11px}.lnote{font-size:11.5px;opacity:.85;line-height:1.4}
+/* celular */
+body.touch #atkBtn{display:grid}
+body.touch #atkBtn{position:fixed;right:18px;bottom:24px;width:84px;height:84px;border-radius:50%;background:rgba(185,28,28,.85);border:3px solid #fca5a5;font-size:32px;place-items:center;z-index:6;touch-action:none}
+body.touch #bottom{left:auto;right:112px;transform:none;bottom:10px}
+body.touch #abils{display:grid;grid-template-columns:repeat(2,58px);gap:8px}
+body.touch #hero{position:fixed;left:8px;top:44px;width:210px;padding:5px 7px}
+body.touch #stats{display:none}
+body.touch #mini{right:auto;left:8px;bottom:auto;width:110px;height:110px;top:calc(44px + 96px)}
+body.touch #side{position:fixed;left:8px;bottom:10px}
+body.touch .crow{grid-template-columns:repeat(3,1fr);gap:5px}
+body.touch #cards{top:6px;width:min(98vw,700px);z-index:12}body.touch #cardsMin{top:auto;bottom:150px;left:50%;font-size:16px;padding:10px 18px}body.touch #msgs{bottom:auto;top:40px;width:50vw}body.touch .card{min-height:110px;padding:5px}.card .cd{font-size:11.5px}
+@media (max-width:760px){#archs{grid-template-columns:repeat(3,1fr)}.ci{font-size:26px}.cn{font-size:13px}#hero{width:240px}}
+@media (max-height:500px){body.touch .card{min-height:0}.ci{font-size:22px}#cards{padding:6px}.ctitle{font-size:14px;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="overlay"></canvas>
+
+<button id="menuBtn" class="sbtn">☰</button>
+<button id="labBtn">LAB</button>
+<div id="ver"></div>
+<div class="hud" id="top"><div id="score"></div><div id="teams"></div></div>
+<div id="msgs"></div>
+<div id="dead"></div>
+
+<div class="hud" id="bottom">
+  <div id="side">
+    <button id="deckBtn" class="sbtn">🃏 Mazo</button>
+    <button id="offerBtn" class="sbtn">🛐 Ofrenda (400 🪙) <kbd>B</kbd></button>
+  </div>
+  <div id="hero">
+    <div class="bar"><div id="hpFill"></div><div id="shFill"></div><span id="hpTxt"></span></div>
+    <div class="xbar"><div id="xpFill"></div></div>
+    <div class="row"><span id="lvl">1</span><span>🪙 <b id="gold">0</b></span></div>
+    <div id="stats"></div>
+    <div id="syns"></div>
+  </div>
+  <div id="abils">
+    <button class="ab" id="abQ"><span class="k">Q</span><span class="ai"></span><div class="cdo"></div><span class="cdv"></span></button>
+    <button class="ab" id="abW"><span class="k">W</span><span class="ai"></span><div class="cdo"></div><span class="cdv"></span></button>
+    <button class="ab" id="abE"><span class="k">E</span><span class="ai"></span><div class="cdo"></div><span class="cdv"></span></button>
+    <button class="ab" id="abR"><span class="k">R</span><span class="ai"></span><div class="cdo"></div><span class="cdv"></span></button>
+  </div>
+</div>
+<button id="atkBtn">⚔️</button>
+<canvas id="mini" width="320" height="320"></canvas>
+
+<div class="screen" id="draft"><div class="panel" style="max-width:820px"><h1>✨ Armá tu personaje</h1><div class="sub" id="draftTitle"></div><div class="crow" id="draftCards"></div><div class="small" id="draftMine" style="margin-top:8px"></div><div class="small">Teclas 1, 2, 3 o tocá una carta.</div></div></div>
+<div id="cards"></div>
+<div id="tip"></div>
+<button id="cardsMin"></button>
+
+<div id="deck"><button id="deckClose">Cerrar ✕</button><h2>🃏 Tu mazo</h2><div id="deckBody"></div></div>
+
+<div class="screen show" id="start"><div class="panel">
+  <h1>⚡ Frenetic Arena</h1>
+  <div class="sub">MOBA 5 contra 5 contra bots. Cada nivel elegís 1 de 3 cartas: cada partida armás un héroe distinto. <b id="cardCount"></b> cartas.</div>
+  <div id="modes"><button data-m="creacion" class="on">✨ <b>Modo Creación</b><small>No elegís personaje: lo armás con cartas</small></button><button data-m="clasico">⚔️ <b>Modo Clásico</b><small>Elegís uno de los 5 héroes</small></button></div>
+  <div id="creaInfo" class="crea">Arrancás como un cuerpo vacío. Antes de salir elegís <b>tu primera habilidad</b>, <b>una pasiva</b> y <b>la forma de tu cuerpo</b>. Después, cada nivel suma cartas: habilidades W y E, la definitiva R en el nivel 6, y mejoras. Tu personaje cambia de aspecto según lo que armes.</div>
+  <div id="archs"></div>
+  <div id="diff"><button data-d="facil">Fácil</button><button data-d="normal" class="on">Normal</button><button data-d="dificil">Difícil</button></div>
+  <button class="big" id="playBtn">▶ Jugar</button>
+  <button class="big" id="installBtn" style="display:none;background:#0f766e">📲 Instalar como app</button>
+  <div id="installHelp" class="small" style="display:none"></div>
+  <button class="big" id="friendsBtn" style="background:#7c3aed">👥 Jugar con amigos (online)</button>
+  <details class="news" open><summary>🆕 Novedades de la versión <b id="verTxt"></b></summary>
+  <ul>
+  <li><b>👥 Jugar con amigos online</b> (nuevo): creás una sala, les pasás el código y entran desde la PC o el celular. Los lugares libres los ocupan bots. Al final, cada uno deja su opinión.</li>
+  <li><b>✨ Modo Creación:</b> no hay héroes: armás tu personaje con cartas. Elegís la primera habilidad, una pasiva y la forma del cuerpo, y el resto llega subiendo de nivel. Tu personaje cambia de aspecto según lo que armes.</li>
+  <li><b>55 habilidades como cartas:</b> ganchos, muros, teletransporte, trampas invisibles, torretas, lobos, esqueletos, miedo, provocar, silencio, intocable, saltos que se recargan al matar… y 15 definitivas (una pega a todo el mapa).</li>
+  <li><b>12 pasivas y 8 formas de cuerpo</b> (de cerca o de lejos, tanque o ágil).</li>
+  <li><b>Mapa clásico:</b> 3 carriles (arriba, medio y abajo), río en diagonal, jungla en cuatro zonas, 3 torres por carril y 2 frente al núcleo.</li>
+  <li><b>🐉 La Sierpe</b> en el río de abajo (desde el minuto 2:30): carta rara para todo el equipo. El <b>🗿 Coloso</b> ahora vive en el río de arriba.</li>
+  <li>El <b>Modo Clásico</b> sigue igual, con el mapa nuevo.</li>
+  </ul></details>
+  <div class="help"><b>Objetivo:</b> destruir el núcleo rival. Las torres protegen en orden (🔒 = todavía no se puede atacar).<br>
+  <b>PC:</b> clic derecho mover/atacar · <kbd>A</kbd>+clic atacar en movimiento · <kbd>S</kbd> parar · <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> habilidades hacia el cursor (mantener para ver el alcance) · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> elegir carta · <kbd>T</kbd> otras 3 · <kbd>C</kbd> mazo · <kbd>B</kbd> ofrenda en la fuente · rueda zoom · <kbd>F2</kbd> laboratorio.<br>
+  <b>Celular:</b> joystick con el pulgar izquierdo · ⚔️ ataca · tocá una habilidad para apuntar sola o arrastrala para apuntar.<br>
+  <b>Cartas:</b> 3 de la misma etiqueta = sinergia, 5 = sinergia fuerte. Dos cartas compatibles se fusionan en una evolución. Matar a un héroe te deja copiarle una carta, y cortar una racha da oro extra. Los altares 💎 de la jungla y el Coloso 🗿 del centro dan cartas mejores.</div>
+</div></div>
+<div class="screen" id="pause"><div class="panel" style="max-width:340px"><h1>Pausa</h1><button class="big" id="resumeBtn">▶ Seguir</button><button class="big" id="restartBtn" style="background:#b45309">↺ Volver al inicio</button><button class="big" id="soundBtn" style="background:#334155">Sonido: sí</button></div></div>
+<div class="screen" id="lobby"><div class="panel" style="max-width:520px">
+  <h1>👥 Jugar con amigos</h1>
+  <div class="sub">Modo Creación, online. Desde la PC o el celular. Los lugares libres los completan bots.</div>
+  <label class="small">Tu nombre <input id="lobName" maxlength="16" placeholder="Tu nombre" class="inp"></label>
+  <div id="lobMain"><button class="big" id="lobCreate">🏠 Crear sala</button><button class="big" id="lobJoin" style="background:#2563eb">🔑 Unirme con un código</button></div>
+  <div id="lobHost" style="display:none"><div class="small">📱 Escaneá este código con la cámara del celular (mismo wifi) o mandales el link a tus amigos:</div><div id="lobQR" class="qr"></div><div class="copy"><input id="lobLink" class="inp" readonly><button id="lobCopy">Copiar link</button></div><div class="small">Código de la sala:</div><div id="lobCode" class="code"></div>
+    <div class="small">Equipos:</div><div id="lobMixed" class="seg"><button data-x="1" class="on">⚔ Amigos contra amigos</button><button data-x="0">🤝 Todos juntos contra bots</button></div>
+    <ul id="lobPlayers"></ul><button class="big" id="lobStart">▶ Empezar partida</button></div>
+  <div id="lobJoinBox" style="display:none"><input id="lobCodeIn" class="inp code" placeholder="CÓDIGO" maxlength="12"><button class="big" id="lobGo" style="background:#2563eb">Entrar</button><ul id="lobPlayers2"></ul></div>
+  <div id="lobStatus"></div>
+  <button class="big" id="lobBack" style="background:#334155">← Volver</button>
+  <div class="help">Tu navegador o el de tu amigo hace de servidor de la partida: si el anfitrión se va, la partida termina. Si no conecta, probá con otra red (algunas redes de trabajo o escuela bloquean la conexión directa).</div>
+</div></div>
+<div class="screen" id="end"><div class="panel"><h1 id="endTitle"></h1><div id="endBody"></div>
+<div class="fb"><b>¿Qué tan divertida fue la partida?</b><div id="fbFace" class="seg"><button data-v="1">😞</button><button data-v="2">😐</button><button data-v="3">🙂</button><button data-v="4">😄</button><button data-v="5">🤩</button></div>
+<textarea id="fbText" placeholder="¿Qué te gustó? ¿Qué te frustró? ¿Qué carta o combo te encantó?"></textarea>
+<div class="lbtns"><button id="fbSend">Enviar opinión</button><button id="fbDownload">⬇ Descargar datos de la partida</button><span id="fbCount" class="small"></span></div></div><button class="big" id="againBtn">↺ Otra partida</button></div></div>
+
+<div id="lab"><button id="labClose">✕</button><h2>🧪 LABORATORIO · F2</h2><div id="labBody"></div></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
