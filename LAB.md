@@ -24,6 +24,7 @@ Para jugar: abrí `iniciar.bat` (puerto **8020**). Los otros labs siguen intacto
 | A-007 | 2026-12-08 | **Reglas de las mecánicas acomodadas**: sinergias en 3, 6 y 9 · después del nivel 6 carta solo en niveles pares · 2 ofrendas por partida · altares y ofrendas aseguran 1 rara (no 3) · combos el doble de fuertes con espera de 6 s por enemigo · menos empuje a tu etiqueta principal · pista de evolución · 7 cartas flojas arregladas · torres 1050, núcleo 2500, muerte súbita a los 9 min | Si cada carta pesa más y las sinergias cuestan, elegir es una decisión de verdad y no un trámite |
 | A-008 | 2026-12-08 | **Objetivos del mapa con sentido**: el Coloso da legendaria + 90 s de empujón (súbditos +40 %, +30 % de daño a torres) · la Sierpe se acumula (+4 % de daño por bendición; con 3, Alma de la Sierpe: habilidades +15 % y velocidad +8 % para siempre) · altares, Sierpe y Coloso avisan 15 s antes y titilan en el minimapa · Coloso más fácil (4000 de vida, armadura 28) · bots que esperan y pelean objetivos · Modo Clásico baja a ~12 min | Si hay algo grande por qué pelear en el medio del mapa, aparecen las peleas en equipo y los momentos de tensión |
 | A-009 | 2026-12-08 | **Técnica con la skill game-engine** (sin cambiar reglas): joystick con la Gamepad API (PC y Android) · reconexión automática del amigo con su mismo personaje (también al recargar la página) · el anfitrión sigue corriendo la partida aunque cambie de pestaña (temporizador en un Worker) · snapshots con solo lo que cambió (~3 KB en vez de ~7,5 KB por actualización) · pantalla siempre encendida, pantalla completa y horizontal en celular · pausa sola contra bots al cambiar de app · aviso si se reinicia la placa de video | Si jugar online no se corta y se puede jugar con un control, más amigos aguantan partidas completas |
+| A-010 | 2026-12-08 | **Bots en equipo + sensación de los golpes + pulido**: bots con puntajes de 0 a 1 para pelear, reagruparse o retirarse (con inercia), elección de objetivo (matable, peligroso, foco del equipo, proteger al aliado herido, evitar torre), escudos y curas para aliados, escape con muro, trampa y salto · temblor por trauma, micro pausa visual, destellos y números de daño por tipo y tamaño (solo visual; se apaga en la pausa) · armado online con números · Corona más fuerte | Si los bots juegan como equipo y cada golpe se siente, las peleas son el momento más divertido de la partida |
 
 Para jugar una versión vieja: `http://localhost:8020/versiones/<versión>/index.html`.
 
@@ -200,6 +201,17 @@ Evoluciones:
 - Con el anfitrión en segundo plano antes llegaban 10 actualizaciones en 10 s (el navegador frena el dibujo); ahora llegan ~66.
 - 62 pruebas automáticas bien (8 nuevas: joystick mueve y lanza, pausa al cambiar de app, peso de las actualizaciones, el amigo ve lo mismo, caída, reconexión y seguir jugando).
 - Pendiente: si se va el anfitrión, la partida termina (haría falta servidor o pasar el mando a otro jugador).
+
+## A-010 · Bots en equipo (bots nuevos contra bots anteriores)
+| Prueba | Partidas | Ganan los nuevos |
+|---|---|---|
+| Creación (primer intento) | 20 | 70 % |
+| Clásico y Creación, varias configuraciones | 240 | 59 % en total |
+- Las diferencias entre configuraciones están dentro del azar; quedó la de base. Probé que caminen todos juntos al mismo carril desde el minuto 10 y no mejoró (quedó apagado: `AIK.groupAt`).
+- La partida no cambió: 11,2 min, mismas cartas y sinergias.
+- Formas en Creación (56 partidas): Bestia 55 %, Ágil 52 %, Escarcha 51 %, Arquero 51 %, Espíritu 51 %, Hierro 49 %, Arcano 44 %, Sombra 38 %. Bestia ya no se destaca; Sombra y Arcano parecen flojas pero hay pocos datos: a mirar.
+- Corona de la arena: antes nunca se elegía (0 de 406 elecciones del Coloso); ahora las 4 cartas salen parejas (54-56 cada una).
+- 66 pruebas automáticas bien (4 nuevas).
 
 ## Publicado
 - **Frenetic Arena** en internet: https://petigrossogabrieladora-eng.github.io/frenetic-arena/ (repositorio `petigrossogabrieladora-eng/frenetic-arena`, GitHub Pages desde la rama main).
