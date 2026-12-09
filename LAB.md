@@ -23,6 +23,7 @@ Para jugar: abrí `iniciar.bat` (puerto **8020**). Los otros labs siguen intacto
 | A-006 | 2026-12-08 | **App instalable** (ícono, pantalla completa, botón «Instalar como app») · **QR en la sala** para entrar desde el celular · link con `?sala=CÓDIGO` · el juego pasó al puerto 8030 | Si entrar y jugar desde el celular es tan fácil como abrir una app, más amigos lo prueban |
 | A-007 | 2026-12-08 | **Reglas de las mecánicas acomodadas**: sinergias en 3, 6 y 9 · después del nivel 6 carta solo en niveles pares · 2 ofrendas por partida · altares y ofrendas aseguran 1 rara (no 3) · combos el doble de fuertes con espera de 6 s por enemigo · menos empuje a tu etiqueta principal · pista de evolución · 7 cartas flojas arregladas · torres 1050, núcleo 2500, muerte súbita a los 9 min | Si cada carta pesa más y las sinergias cuestan, elegir es una decisión de verdad y no un trámite |
 | A-008 | 2026-12-08 | **Objetivos del mapa con sentido**: el Coloso da legendaria + 90 s de empujón (súbditos +40 %, +30 % de daño a torres) · la Sierpe se acumula (+4 % de daño por bendición; con 3, Alma de la Sierpe: habilidades +15 % y velocidad +8 % para siempre) · altares, Sierpe y Coloso avisan 15 s antes y titilan en el minimapa · Coloso más fácil (4000 de vida, armadura 28) · bots que esperan y pelean objetivos · Modo Clásico baja a ~12 min | Si hay algo grande por qué pelear en el medio del mapa, aparecen las peleas en equipo y los momentos de tensión |
+| A-009 | 2026-12-08 | **Técnica con la skill game-engine** (sin cambiar reglas): joystick con la Gamepad API (PC y Android) · reconexión automática del amigo con su mismo personaje (también al recargar la página) · el anfitrión sigue corriendo la partida aunque cambie de pestaña (temporizador en un Worker) · snapshots con solo lo que cambió (~3 KB en vez de ~7,5 KB por actualización) · pantalla siempre encendida, pantalla completa y horizontal en celular · pausa sola contra bots al cambiar de app · aviso si se reinicia la placa de video | Si jugar online no se corta y se puede jugar con un control, más amigos aguantan partidas completas |
 
 Para jugar una versión vieja: `http://localhost:8020/versiones/<versión>/index.html`.
 
@@ -193,6 +194,12 @@ Evoluciones:
 - El Coloso ahora decide: en ~3 de cada 4 partidas gana el equipo que más Colosos mató. Probé un empujón más corto (60 s) y no cambió, porque lo toma el equipo que ya va mejor (como el Barón del LoL). Para mirar en tu prueba: ¿se siente justo o definido de antemano?
 - El Modo Clásico quedó en ~12 min sin tocar torres ni muerte súbita: lo resolvió el empujón.
 - 54 pruebas automáticas bien (4 nuevas: aviso, bendiciones, empujón e indicadores arriba).
+
+## A-009 · Mejoras técnicas (skill game-engine)
+- Medido en dos ventanas: cada actualización online pasó de ~7,5 KB a ~3 KB (10 por segundo por amigo).
+- Con el anfitrión en segundo plano antes llegaban 10 actualizaciones en 10 s (el navegador frena el dibujo); ahora llegan ~66.
+- 62 pruebas automáticas bien (8 nuevas: joystick mueve y lanza, pausa al cambiar de app, peso de las actualizaciones, el amigo ve lo mismo, caída, reconexión y seguir jugando).
+- Pendiente: si se va el anfitrión, la partida termina (haría falta servidor o pasar el mando a otro jugador).
 
 ## Publicado
 - **Frenetic Arena** en internet: https://petigrossogabrieladora-eng.github.io/frenetic-arena/ (repositorio `petigrossogabrieladora-eng/frenetic-arena`, GitHub Pages desde la rama main).
