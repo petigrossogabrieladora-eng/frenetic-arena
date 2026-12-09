@@ -1,5 +1,5 @@
 {
- "version": "A-009",
+ "version": "A-010",
  "cartas": [
   {
    "id": "brasas",
@@ -3156,13 +3156,13 @@
    "icon": "👑",
    "rarity": "legendaria",
    "tags": [],
-   "desc": "+25 % de oro y experiencia, +10 % a todo",
+   "desc": "+25 % de oro y experiencia, +15 % de daño y vida, +10 % de velocidad de ataque",
    "fx": {
     "goldMul": 0.25,
     "xpMul": 0.25,
     "stats": {
-     "dmg": 0.1,
-     "hp": 0.1,
+     "dmg": 0.15,
+     "hp": 0.15,
      "as": 0.1
     }
    },
