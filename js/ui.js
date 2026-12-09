@@ -63,11 +63,12 @@ function abilTip(k) {
 let cardKey = '';
 export function cardHTML(id, i, extra = '', owned = false) {
   const c = CARD[id], r = RARITY[c.rarity];
-  let pv = null; if (UI.me) try { pv = owned ? cardInfo(UI.me, id) : preview(UI.me, id); } catch (e) { pv = null; }
+  const H = UI.me || UI.draftHero; // online: en el armado inicial el amigo ve los números con un personaje de vista previa
+  let pv = null; if (H) try { pv = owned ? cardInfo(H, id) : preview(H, id); } catch (e) { pv = null; }
   const det = pv ? `<div class="ctype">${pv.type}</div>` + (pv.warn ? `<div class="cwarn">${pv.warn}</div>` : '') + (pv.lines.length ? `<div class="cdiff">${pv.lines.join('<br>')}</div>` : '') + (pv.gloss.length ? `<div class="cgl">${pv.gloss.join('<br>')}</div>` : '') : '';
   const tags = c.tags.map(t => `<span class="tg" style="background:${TAGS[t].color}">${TAGS[t].icon} ${TAGS[t].name}</span>`).join('');
   const evo = c.evolution ? `<div class="evo">EVOLUCIÓN de ${c.evolution.map(n => CARD[n].name).join(' + ')}</div>` : '';
-  const prog = UI.me ? c.tags.map(t => { const n = (UI.me.tagN[t] || 0) + 1; return [3, 6, 9].includes(n) ? `<div class="syn">¡${TAGS[t].icon} ${n} cartas: ${TAGS[t]['s' + n]}!</div>` : ''; }).join('') : '';
+  const prog = H ? c.tags.map(t => { const n = ((H.tagN || {})[t] || 0) + 1; return [3, 6, 9].includes(n) ? `<div class="syn">¡${TAGS[t].icon} ${n} cartas: ${TAGS[t]['s' + n]}!</div>` : ''; }).join('') : '';
   const hint = UI.me ? EVOLUTIONS.filter(e => e.needs.includes(id) && !UI.me.cards.includes(e.id) && e.needs.some(n => n !== id && UI.me.cards.includes(n))).map(e => `<div class="syn">✨ Con esta se desbloquea ${UI.book.has(e.id) ? CARD[e.id].name : 'una evolución'}</div>`).join('') : '';
   return `<div class="card r-${c.rarity}" data-i="${i}" style="--rc:${r.color}"><div class="ck">${i + 1}</div><div class="ci">${c.icon}</div><div class="cn">${c.name}</div><div class="cr">${r.name}${c.team ? ' · Equipo' : ''}</div><div class="cd">${c.desc}</div>${det}${evo}${prog}${hint}<div class="tgs">${tags}</div>${extra}</div>`;
 }
@@ -168,7 +169,7 @@ function miniToWorld(ev) { const c = $('mini'), r = c.getBoundingClientRect(); r
 
 /* ---------------- Barras de vida y textos flotantes ---------------- */
 const floats = [];
-function floatText(x, z, t, c, big = false) { floats.push({ x, z, t, c, big, life: 0 }); if (floats.length > 60) floats.shift(); }
+function floatText(x, z, t, c, big = false, v = 0) { floats.push({ x: x + (Math.random() - 0.5) * 0.8, z, t, c, big, sz: v ? Math.min(26, 12 + Math.sqrt(v) * 0.55) + (big ? 4 : 0) : (big ? 18 : 13), life: 0 }); if (floats.length > 60) floats.shift(); }
 function drawOverlay(dt) {
   const ctx = $('overlay').getContext('2d'), d = Math.min(devicePixelRatio, 2);
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -188,10 +189,25 @@ function drawOverlay(dt) {
   }
   // textos flotantes
   ctx.textAlign = 'center';
-  for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.life += dt; if (f.life > 1.1) { floats.splice(i, 1); continue; } const [x, y, z] = toScreen(f.x, 2.4 + f.life * 1.4, f.z); if (z > 1) continue; ctx.globalAlpha = 1 - f.life / 1.1; ctx.font = `900 ${f.big ? 18 : 13}px system-ui`; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3; ctx.strokeText(f.t, x, y); ctx.fillStyle = f.c; ctx.fillText(f.t, x, y); }
+  for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.life += dt; if (f.life > 1.1) { floats.splice(i, 1); continue; } const [x, y, z] = toScreen(f.x, 2.4 + f.life * 1.4, f.z); if (z > 1) continue; ctx.globalAlpha = 1 - f.life / 1.1; const pop = f.life < 0.12 ? 1 + (0.12 - f.life) * 4 : 1; ctx.font = `900 ${Math.round(f.sz * pop)}px system-ui`; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3; ctx.strokeText(f.t, x, y); ctx.fillStyle = f.c; ctx.fillText(f.t, x, y); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
+  if (FEEL.flash) { ctx.globalAlpha = Math.max(0, FEEL.flash.a); const g = ctx.createRadialGradient(innerWidth / 2, innerHeight / 2, innerHeight * 0.25, innerWidth / 2, innerHeight / 2, innerHeight * 0.85); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, FEEL.flash.c); ctx.fillStyle = g; ctx.fillRect(0, 0, innerWidth, innerHeight); ctx.globalAlpha = 1; }
   // indicador del joystick
   if (joy.on) { ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(joy.x0, joy.y0, 55, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(joy.x0 + joy.dx * 55, joy.y0 + joy.dy * 55, 24, 0, 7); ctx.fill(); }
+}
+
+
+/* ---------------- Sensación de los golpes (solo visual: nunca toca la simulación) ----------------
+   Cada evento tiene un nivel: chico (temblor leve), medio (temblor + micro pausa visual), grande (más temblor, pausa, destello). */
+export const FEEL = { trauma: 0, stop: 0, flash: null, t: 0, strength: (() => { try { return localStorage.getItem('arenaCartas.temblor') === '0' ? 0 : 1; } catch (e) { return 1; } })() };
+const TIERS = { chico: [0.15, 0], medio: [0.38, 0.05], grande: [0.75, 0.11] };
+export function feel(tier, flashColor) { const [tr, st] = TIERS[tier]; FEEL.trauma = Math.min(1, FEEL.trauma + tr); FEEL.stop = Math.max(FEEL.stop, st); if (flashColor) FEEL.flash = { c: flashColor, a: tier === 'grande' ? 0.32 : 0.18 }; }
+function feelTick(dt) { // tiempo real: el temblor y el destello se apagan aunque haya pausa visual
+  FEEL.trauma = Math.max(0, FEEL.trauma - 1.4 * dt); FEEL.t += dt * 30;
+  const k = FEEL.trauma * FEEL.trauma * FEEL.strength * 0.9;
+  UI.shake = { x: k * Math.sin(FEEL.t * 1.7), z: k * Math.sin(FEEL.t * 2.3) };
+  UI.renderScale = FEEL.stop > 0 ? 0.08 : 1; FEEL.stop = Math.max(0, FEEL.stop - dt);
+  if (FEEL.flash) { FEEL.flash.a -= dt * 0.9; if (FEEL.flash.a <= 0) FEEL.flash = null; }
 }
 
 /* ---------------- Eventos de la simulación ---------------- */
@@ -208,11 +224,13 @@ export function handleEvents() {
       case 'shield': addFx('ring', { x: ev.x, z: ev.z, r: ev.r || 1.5, color: 0xe2e8f0, life: 0.5 }); break;
       case 'buff': case 'invis': addParticles(ev.x, 1, ev.z, 14, [ev.color || 0xa78bfa, 0xffffff], { speed: 1.5, up: 3, life: 0.6, size: 0.1 }); break;
       case 'status': floatText(ev.x, ev.z, ev.id === 'aturdir' ? '💫' : '🧊', '#fff'); break;
-      case 'reaction': floatText(ev.x, ev.z, ev.name + '!', '#fde047', true); if (me && ev.team === me.team && dist(ev, me) < 25) Snd.tone(880, 0.12, 'sawtooth', 0.04, 1320); break;
-      case 'crit': if (me && dist(ev, me) < 25) floatText(ev.x, ev.z, ev.v + '!', '#fca5a5'); break;
+      case 'reaction': floatText(ev.x, ev.z, ev.name + '!', '#fde047', true); if (me && ev.team === me.team && dist(ev, me) < 25) { Snd.tone(880, 0.12, 'sawtooth', 0.04, 1320); if (dist(ev, me) < 12) feel('chico'); } break;
+      case 'crit': if (me && dist(ev, me) < 25) { floatText(ev.x, ev.z, ev.v + '!', '#fde047', true, ev.v); if (ev.s === me.id) { feel('medio'); Snd.tone(220, 0.08, 'square', 0.05, 110); } } break;
+      case 'dmg': if (me) { if (ev.s === me.id) { floatText(ev.x, ev.z, '' + ev.v, ev.ab ? '#7dd3fc' : '#f8fafc', false, ev.v); if (ev.ab && ev.v > 120) feel('chico'); }
+        else if (ev.t === me.id) { floatText(ev.x, ev.z, '-' + ev.v, '#f87171', false, ev.v); const big = ev.v > me.maxHp * 0.12; if (big) { feel('medio', '#ef4444'); } else if (ev.ab) feel('chico'); } } break;
       case 'gold': if (me && ev.hero === me.id) floatText(ev.x, ev.z, '+' + ev.v + '🪙', '#fde047'); break;
       case 'death': addParticles(ev.x, 0.8, ev.z, ev.kind === 'minion' ? 6 : 24, [TEAM_CSS[ev.team] ? (ev.team ? 0xef4444 : 0x3b82f6) : 0xa78bfa, 0xffffff], { speed: 3, up: 4, life: 0.6, size: 0.14 }); break;
-      case 'heroDeath': { const v = G.byId.get(ev.id), k = G.byId.get(ev.by); if (v && me) { if (v === me) { say(`💀 Te mataron${k ? ' (' + hName(k) + ')' : ''}`, 'bad'); } else if (k === me) { say(`⚔ ¡Mataste a ${hName(v)}!`, 'good'); Snd.epic(); } else say(`${v.team === me.team ? '💀 Cayó un aliado' : '⚔ Cayó un rival'}: ${hIcon(v)}`, v.team === me.team ? 'bad' : 'good', 1.8); } break; }
+      case 'heroDeath': { const v = G.byId.get(ev.id), k = G.byId.get(ev.by); if (v && me) { if (v === me) { say(`💀 Te mataron${k ? ' (' + hName(k) + ')' : ''}`, 'bad'); feel('grande', '#7f1d1d'); } else if (k === me) { say(`⚔ ¡Mataste a ${hName(v)}!`, 'good'); Snd.epic(); feel('grande', '#facc15'); } else if (dist(v, me) < 14) feel('chico'); else say(`${v.team === me.team ? '💀 Cayó un aliado' : '⚔ Cayó un rival'}: ${hIcon(v)}`, v.team === me.team ? 'bad' : 'good', 1.8); } break; }
       case 'level': if (me && ev.hero === me.id) { say(`⬆ Nivel ${ev.level}${ev.level === 6 ? ': ¡elegí tu definitiva!' : ''}`, 'gold'); Snd.tone(523, 0.1); Snd.tone(784, 0.14, 'triangle', 0.05, null, 0.1); addFx('ring', { x: me.x, z: me.z, r: 2.5, color: 0xfde047, life: 0.6 }); } break;
       case 'evolution': { const h = G.byId.get(ev.hero); if (h && me && h.team !== me.team) say(`⚠ Un rival armó una evolución: ${CARD[ev.card].icon} ${CARD[ev.card].name}`, 'bad', 3); break; }
       case 'stolen': { const by = G.byId.get(ev.by), from = G.byId.get(ev.from); if (me && from === me) say(`💰 Te copiaron ${CARD[ev.card].icon} ${CARD[ev.card].name}`, '', 2.5); else if (me && by === me) say(`💰 Copiaste ${CARD[ev.card].icon} ${CARD[ev.card].name}`, 'good'); break; }
@@ -224,10 +242,11 @@ export function handleEvents() {
       case 'soon': if (me) { const what = ev.what === 'boss' ? '🗿 El Coloso aparece' : ev.what === 'sierpe' ? '🐉 La Sierpe aparece' : '💎 Un altar vuelve'; say(`⏳ ${what} en ${P.objWarn} segundos (mirá el minimapa)`, '', 3); Snd.tone(660, 0.12, 'triangle', 0.04); } break;
       case 'alma': say(ev.team === (me ? me.team : 0) ? `🐉✦ ¡ALMA DE LA SIERPE! Tu equipo gana +${Math.round(P.almaPow * 100)} % de poder de habilidades y +${Math.round(P.almaMs * 100)} % de velocidad para siempre` : '🐉✦ El rival consiguió el Alma de la Sierpe', ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 4.5); break;
       case 'pushEnd': if (me) say(ev.team === me.team ? '🗿 Terminó el empujón del Coloso' : '🗿 Terminó el empujón del rival', '', 2); break;
+      case 'cast': if (me && ev.hero === me.id && ev.slot === 'R') feel('chico'); break;
       case 'wall': addParticles((ev.x1 + ev.x2) / 2, 1, (ev.z1 + ev.z2) / 2, 14, [0xcbd5e1, 0xffffff], { speed: 3, up: 3, life: 0.5, size: 0.2 }); break;
-      case 'boss': say('🗿 ¡Apareció el COLOSO en el río de arriba! Quien lo mate gana cartas legendarias y un empujón', 'gold', 4); Snd.tone(110, 0.6, 'sawtooth', 0.06, 70); break;
+      case 'boss': feel('medio'); say('🗿 ¡Apareció el COLOSO en el río de arriba! Quien lo mate gana cartas legendarias y un empujón', 'gold', 4); Snd.tone(110, 0.6, 'sawtooth', 0.06, 70); break;
       case 'bossDown': say(ev.team === (me ? me.team : 0) ? `🗿 ¡Tu equipo derrotó al Coloso! Carta legendaria y EMPUJÓN por ${P.colosoPush} s: súbditos más fuertes y torres rivales más frágiles` : `🗿 El rival derrotó al Coloso: tiene ${P.colosoPush} s de empujón, defendé las torres`, ev.team === (me ? me.team : 0) ? 'gold' : 'bad', 4); break;
-      case 'structure': say(`${ev.kind === 'core' ? '💥 ¡NÚCLEO DESTRUIDO!' : `🏰 Cayó una torre ${ev.team === (me ? me.team : 0) ? 'tuya' : 'rival'}`}`, ev.team === (me ? me.team : 0) ? 'bad' : 'good'); addParticles(ev.x, 3, ev.z, 50, [0x9ca3af, 0x6b7280, ev.team ? 0xef4444 : 0x3b82f6], { speed: 7, up: 8, life: 1.2, size: 0.3 }); break;
+      case 'structure': if (me && dist(ev, me) < 26) feel(ev.kind === 'core' ? 'grande' : 'medio'); say(`${ev.kind === 'core' ? '💥 ¡NÚCLEO DESTRUIDO!' : `🏰 Cayó una torre ${ev.team === (me ? me.team : 0) ? 'tuya' : 'rival'}`}`, ev.team === (me ? me.team : 0) ? 'bad' : 'good'); addParticles(ev.x, 3, ev.z, 50, [0x9ca3af, 0x6b7280, ev.team ? 0xef4444 : 0x3b82f6], { speed: 7, up: 8, life: 1.2, size: 0.3 }); break;
       case 'sudden': say('⏰ MUERTE SÚBITA: las torres y núcleos reciben más daño y las oleadas crecen', 'bad', 4); break;
       case 'revive': floatText(ev.x, ev.z, '🌸 ¡Renació!', '#86efac', true); break;
       case 'block': floatText(ev.x, ev.z, '🔰 Bloqueado', '#e2e8f0'); break;
@@ -367,8 +386,8 @@ function padTick() {
 function toggleDeck() { hideTip(); $('deck').classList.toggle('show'); refreshDeck(); }
 function updateAimPreview() { if (!aimKey || !UI.me) return; const ai = aimInfo(aimKey); const g = toGround(UI.mouse.x, UI.mouse.y); if (ai && g) UI.aim = { ...ai, x: ai.self ? UI.me.x : g[0], z: ai.self ? UI.me.z : g[1] }; }
 
-export function uiTick(dt) {
-  padTick();
+export function uiTick(dt, realDt = dt) {
+  padTick(); feelTick(realDt);
   if (UI.me) {
     const h = UI.me, tgt = h.dead ? FOUNTAIN[h.team] : h;
     R.cam.x += (tgt.x - R.cam.x) * Math.min(1, dt * 6); R.cam.z += (tgt.z + 2 - R.cam.z) * Math.min(1, dt * 6); R.cam.x = Math.max(-W + 13, Math.min(W - 13, R.cam.x)); R.cam.z = Math.max(-H + 6, Math.min(H - 9, R.cam.z));

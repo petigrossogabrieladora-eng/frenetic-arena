@@ -14,7 +14,7 @@ export function scoreCard(h, id) {
   if (c.rarity === 'maldita') s += h.personality === 'loco' ? 4 : h.personality === 'agresivo' ? 1 : -1.5;
   if (c.fx.grant && c.rarity !== 'definitiva') s += h.arch === 'creado' && freeSlots(h) > 0 ? 5 : 1.2;
   if (c.team) s += h.arch === 'guardian' ? 2 : 0.3;
-  if (c.fx.goldMul || c.fx.xpMul) s += G.time < 300 ? 0.8 : -1;
+  if (c.fx.goldMul || c.fx.xpMul) s += G.time < 300 ? 0.8 : c.fx.stats ? 0 : -1; // oro y experiencia valen menos tarde, salvo que la carta dé algo más
   return s + Math.random() * 0.8;
 }
 setAIResolver((h) => {
@@ -39,7 +39,47 @@ function laneFront(h, lane) {
 const power = (list) => list.reduce((a, h) => a + h.hp * effStats(h).dmg * (h.level + 3), 0);
 function underEnemyTower(h, x, z) { for (const t of G.ents) if ((t.kind === 'tower' || t.kind === 'core') && t.team !== h.team && Math.hypot(t.x - x, t.z - z) < P.towerRange + 1.5) return t; return null; }
 
-function useAbilities(h, t) {
+export const AIK = { engage: 0.55, engageW: 0.6, retreat: 0.65, regroup: 0.55, focus: 0.2, peel: 0.3, inertia: 0.08, groupAt: 1e9 }; // groupAt: caminar todos juntos desde ese segundo (probado: no mejoró, apagado) // ajustes de los bots
+const clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+// a quién pegarle: el que se puede matar, el que más daño hace, el que ya están golpeando mis aliados
+// y el que está atacando a un aliado herido (proteger); lejos o bajo torre rival resta
+function pickTarget(h, foes, allies) {
+  const maxDmg = Math.max(...foes.map(f => effStats(f).dmg), 1);
+  let best = null, bs = -1e9;
+  for (const f of foes) {
+    const hpf = f.hp / f.maxHp, focus = allies.filter(a => a !== h && a.ai && a.ai.target === f.id).length / Math.max(1, allies.length - 1);
+    const victim = f.order && f.order.type === 'attack' && f.order.target, peel = victim && victim.team === h.team && victim.kind === 'hero' && victim.hp / victim.maxHp < 0.45 ? 1 : 0;
+    const tw = underEnemyTower(h, f.x, f.z), towerBad = tw && hpf > 0.25 && !G.ents.some(m => m.kind === 'minion' && m.team === h.team && dist(m, tw) < P.towerRange) ? 1 : 0;
+    const s = 0.35 * (1 - hpf) + 0.25 * (f.hp < h.dmg * 4 + 80 ? 1 : 0) + 0.15 * effStats(f).dmg / maxDmg + AIK.focus * focus + AIK.peel * peel
+      - 0.25 * clamp01(dist(f, h) / 12) - 0.4 * towerBad + (h.ai.target === f.id ? 0.1 : 0);
+    if (s > bs) { bs = s; best = f; }
+  }
+  return best;
+}
+// escudos y curas para aliados en apuros
+function supportAllies(h, allies) {
+  for (const k of ['W', 'E', 'R', 'Q']) {
+    if (!abilReady(h, k)) continue; const D = h.abil[k].def;
+    if (!(D.kind === 'escudo' && D.allies) && D.kind !== 'cura') continue;
+    const r = D.radius || 6, hurt = allies.filter(a => a !== h && dist(a, h) < r && a.hp / a.maxHp < 0.5 && a.lastCombat > G.time - 2);
+    if (hurt.length >= (D.ult ? 2 : 1)) { cast(h, k, h.x, h.z); return true; }
+  }
+  return false;
+}
+// escapar: muro entre vos y el que te persigue, trampa a tus pies, salto hacia la base
+function retreatTricks(h, foes) {
+  const chaser = foes.filter(f => dist(f, h) < 7).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (!chaser) return;
+  for (const k of ['W', 'E', 'Q', 'R']) {
+    if (!abilReady(h, k)) continue; const D = h.abil[k].def, F = FOUNTAIN[h.team];
+    if (D.kind === 'muro' && !D.ult) { cast(h, k, (h.x + chaser.x) / 2, (h.z + chaser.z) / 2); return; }
+    if (D.kind === 'trampa') { cast(h, k, h.x, h.z); return; }
+    if (D.kind === 'salto' && !D.ult) { cast(h, k, h.x + (F.x - h.x) * 0.3, h.z + (F.z - h.z) * 0.3); return; }
+    if ((D.kind === 'escudo' || D.kind === 'invis' || D.kind === 'intocable') && !D.ult) { cast(h, k, h.x, h.z); return; }
+    if (D.status && D.status.some(st => ['aturdir', 'raiz', 'frio', 'congelar', 'miedo'].includes(st[0])) && dist(chaser, h) < (D.range || 4)) { cast(h, k, chaser.x, chaser.z, chaser); return; }
+  }
+}
+
+function useAbilities(h, t, poke = false) {
   const order = ['R', 'Q', 'W', 'E'];
   for (const k of order) {
     if (!abilReady(h, k)) continue;
@@ -54,6 +94,8 @@ function useAbilities(h, t) {
     if (D.kind === 'muro') { if (d < range && t.kind === 'hero') { cast(h, k, t.x + t.vx * 0.4, t.z + t.vz * 0.4); return; } continue; }
     if (D.kind === 'salto' && !D.dmg && !D.ult) { if (d > h.range + 2 && d < range + 2) { cast(h, k, t.x, t.z); return; } continue; }
     if (D.ult && t.kind === 'hero' && t.hp / t.maxHp > 0.85 && d > 6) continue; // la definitiva para peleas de verdad
+    if (poke && (D.ult || D.kind === 'salto' || D.pull)) continue; // reagrupando: solo hostigar de lejos
+    if (D.pull && t.kind === 'hero' && heroes().filter(e => e.team !== h.team && !e.dead && dist(e, t) < 7).length > heroes().filter(a => a.team === h.team && !a.dead && dist(a, h) < 9).length) continue; // no traer a uno que viene con su equipo
     const reach = D.self ? (D.radius || 4) : range + (D.radius || 0);
     if (d <= reach) {
       const err = (1 - P.aiAim) * 2.5, lead = D.kind === 'proyectil' ? d / (D.speed || 20) : (D.delay || 0);
@@ -61,6 +103,15 @@ function useAbilities(h, t) {
       return;
     }
   }
+}
+
+// carril del grupo: el que tiene la torre rival más débil (se recalcula cada 30 s)
+const TL = [{ t: -1, lane: 'mid' }, { t: -1, lane: 'mid' }];
+function teamLane(team) {
+  const T = TL[team]; if (G.time >= T.t && G.time - T.t < 30 && T.t >= 0) return T.lane;
+  let best = 'mid', bs = 1e9;
+  for (const l of LANE_IDS) { const tw = G.ents.filter(t => t.kind === 'tower' && t.team !== team && t.lane === l && !t.dead).sort((a, b) => a.tier - b.tier)[0]; const s = tw ? tw.tier * 1000 + tw.hp : 0; if (s < bs) { bs = s; best = l; } }
+  T.t = G.time; T.lane = best; return best;
 }
 
 export function aiTick(h, dt) {
@@ -76,19 +127,30 @@ export function aiTick(h, dt) {
     if (dist(h, F) < 6) { buyOffer(h) || (h.gold >= offerCostOf(h) + 150 && buyOffer(h)); if (hpf > 0.92) A.mode = 'carril'; else { orderMove(h, F.x, F.z); return; } }
     else { const e = foes.find(f => dist(f, h) < 4 && f.hp / f.maxHp < 0.15); if (e) { orderAttack(h, e); return; } orderMove(h, F.x, F.z); if (foes.length) for (const k of ['W', 'E', 'Q']) if (abilReady(h, k) && h.abil[k].def.kind === 'salto') { cast(h, k, F.x, F.z); break; } else if (abilReady(h, k) && (h.abil[k].def.kind === 'escudo' || h.abil[k].def.kind === 'invis')) { cast(h, k, h.x, h.z); break; } return; }
   }
-  if (hpf < thr || (foes.length > allies.length + 1 && hpf < 0.55)) { A.mode = 'retirada'; orderMove(h, F.x, F.z); return; }
   // ofrenda si está en la base con mucho oro
   if (dist(h, F) < 8 && h.gold >= offerCostOf(h) + 200) buyOffer(h);
-  // 2) Pelea contra héroes
-  if (foes.length) {
-    const mine = power(allies.length ? allies : [h]) * P.aiAggro * (h.personality === 'agresivo' ? 1.3 : h.personality === 'cauto' ? 0.8 : 1), theirs = power(foes);
-    const weak = foes.filter(f => f.hp / f.maxHp < 0.3).sort((a, b) => a.hp - b.hp)[0];
-    const tower = underEnemyTower(h, (weak || foes[0]).x, (weak || foes[0]).z);
-    if ((mine >= theirs * 0.9 || weak) && !(tower && hpf < 0.7 && !G.ents.some(m => m.kind === 'minion' && m.team === h.team && dist(m, tower) < P.towerRange))) {
-      const t = weak || foes.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-      A.mode = 'pelea'; useAbilities(h, t); orderAttack(h, t); return;
-    }
-    if (mine < theirs * 0.6) { A.mode = 'retirada'; orderMove(h, F.x, F.z); return; }
+  // 2) Pelea en equipo: cada opción tiene un puntaje de 0 a 1 y gana la más alta (con un poco de inercia para no dudar)
+  if (foes.length || hpf < thr) {
+    const pers = h.personality === 'agresivo' ? 1.3 : h.personality === 'cauto' ? 0.8 : 1;
+    const mine = power(allies.length ? allies : [h]) * P.aiAggro * pers, theirs = power(foes) || 1, ratio = mine / theirs;
+    const coming = heroes().filter(a => a.team === h.team && !a.dead && a !== h && dist(a, h) >= 13 && dist(a, h) < 24);
+    const sc = {
+      retirada: Math.max(hpf < thr ? 1 : 0, clamp01((AIK.retreat - ratio) / 0.35), foes.length > allies.length + 1 && hpf < 0.55 ? 0.8 : 0),
+      pelea: foes.length ? clamp01((ratio - AIK.engage) / AIK.engageW) * clamp01((hpf - thr) / 0.25) : 0,
+      reagrupar: foes.length && coming.length && ratio < 1.1 && ratio > 0.45 ? AIK.regroup : 0,
+    };
+    // un rival casi muerto al alcance vale la pena aunque estemos parejos
+    const kill = foes.find(f => f.hp < h.dmg * 3 + 60 && dist(f, h) < h.range + 3);
+    if (kill) sc.pelea = Math.max(sc.pelea, 0.75);
+    if (sc[A.fight]) sc[A.fight] += AIK.inertia; // inercia
+    const pick = Object.keys(sc).sort((x, y) => sc[y] - sc[x])[0];
+    if (sc[pick] > 0.3) {
+      A.fight = pick;
+      if (pick === 'retirada') { A.mode = 'retirada'; retreatTricks(h, foes); orderMove(h, F.x, F.z); return; }
+      if (pick === 'reagrupar') { A.mode = 'reagrupar'; const c = coming.sort((x, y) => dist(x, h) - dist(y, h))[0]; useAbilities(h, foes[0], true); orderMove(h, h.x + (c.x - h.x) * 0.6, h.z + (c.z - h.z) * 0.6); return; }
+      const t = pickTarget(h, foes, allies);
+      if (t) { A.mode = 'pelea'; A.target = t.id; supportAllies(h, allies) || useAbilities(h, t); orderAttack(h, t); return; }
+    } else A.fight = null;
   }
   // 3) Objetivos neutrales: la Sierpe y el Coloso
   for (const obj of [G.sierpe, G.boss]) if (obj && !obj.dead) {
@@ -137,8 +199,9 @@ export function aiTick(h, dt) {
       else if (alt.state === 'open' || alt.state === 'cooldown') { orderMove(h, alt.x, alt.z); return; }
     }
   }
-  // 5) Carril: farmear detrás de los súbditos, empujar torres
-  const lane = h.role === 'jungla' ? LANE_IDS[h.level % 3] : h.role === 'libre' ? 'mid' : h.role;
+  // 5) Carril: farmear detrás de los súbditos, empujar torres. Desde la mitad de la partida, el equipo camina junto al mismo carril
+  let lane = h.role === 'jungla' ? LANE_IDS[h.level % 3] : h.role === 'libre' ? 'mid' : h.role;
+  if (G.time >= AIK.groupAt) lane = teamLane(h.team);
   const fr = laneFront(h, lane);
   A.mode = 'carril';
   const targets = G.ents.filter(m => m.kind === 'minion' && m.team !== h.team && !m.dead && dist(m, h) < h.range + 6);

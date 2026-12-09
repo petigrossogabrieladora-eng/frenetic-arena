@@ -137,7 +137,8 @@ export function toGround(sx, sy) { _n.set(sx / innerWidth * 2 - 1, -(sy / innerH
 
 export function render(dt, ui) {
   const c = R.cam, h = 26 * c.zoom, back = 16 * c.zoom;
-  R.camera.position.set(c.x, h, c.z + back); R.camera.lookAt(c.x, 0, c.z - 1);
+  const sk = ui.shake || { x: 0, z: 0 }; // temblor de pantalla (solo la cámara)
+  R.camera.position.set(c.x + sk.x, h, c.z + back + sk.z); R.camera.lookAt(c.x + sk.x, 0, c.z - 1 + sk.z);
   R.sun.position.set(c.x + 22, 50, c.z + 16); R.sun.target.position.set(c.x, 0, c.z);
   const me = ui.me;
   // héroes

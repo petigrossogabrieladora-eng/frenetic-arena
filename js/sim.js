@@ -353,7 +353,8 @@ export function damage(src, t, amount, o = {}) {
   // escudo
   if (t.shield > 0) { const s = Math.min(t.shield, a); t.shield -= s; a -= s; }
   t.hp -= a; t.hitFlash = 1;
-  if (src && src.kind === 'hero') { t.hitBy[src.id] = G.time; src.lastCombat = G.time; if (o.didCrit) emit('crit', { x: t.x, z: t.z, v: Math.round(a) }); }
+  if (src && src.kind === 'hero') { t.hitBy[src.id] = G.time; src.lastCombat = G.time; if (o.didCrit) emit('crit', { x: t.x, z: t.z, v: Math.round(a), s: src.id });
+    else if (a >= 1 && t.kind === 'hero' && (o.ability || src.isPlayer || t.isPlayer)) emit('dmg', { x: Math.round(t.x * 10) / 10, z: Math.round(t.z * 10) / 10, v: Math.round(a), s: src.id, t: t.id, ab: o.ability ? 1 : 0 }); } // números de daño (solo si importan)
   if (t.kind === 'hero') { t.lastCombat = G.time; if (src && src.kind === 'hero') t.lastHitByHero = G.time; }
   if (src && t.kind === 'hero' && src.kind === 'hero') src.lastHeroAttack = G.time;
   // robo de vida

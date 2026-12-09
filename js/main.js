@@ -4,7 +4,7 @@ import { G, newGame, step, heroes } from './sim.js';
 import * as SIM from './sim.js';
 import { aiTick } from './ai.js';
 import { R, initRender, render, resetWorld, toScreen } from './render.js';
-import { UI, initInput, uiTick, handleEvents, resetUI, Snd, cardHTML, say } from './ui.js';
+import { UI, initInput, uiTick, handleEvents, resetUI, Snd, cardHTML, say, FEEL, feel } from './ui.js';
 import { initLab, labTick, teleStart, TELE } from './lab.js';
 import * as LABM from './lab.js';
 import { CARDS } from './cards.js';
@@ -12,7 +12,7 @@ import * as NETM from './net.js';
 import qrcode from '../lib/qrcode.mjs';
 const { NET } = NETM;
 
-export const VERSION = 'A-009';
+export const VERSION = 'A-010';
 const $ = (id) => document.getElementById(id);
 let acc = 0, last = performance.now(), chosen = 'guerrero', diff = 'normal', demo = true, mode = 'creacion', draftStep = -1, draftOpts = [];
 const STEP = 1 / 30;
@@ -42,7 +42,7 @@ function showDraft(opts) {
 function draftPick(i) {
   if (draftStep < 0 || !draftOpts[i]) return;
   if (NETM.isClient()) { // online: la elección la aplica el anfitrión, que manda las próximas opciones
-    const id = draftOpts[i]; NETM.send({ t: 'cmd', c: { a: 'draft', id } }); Snd.card(); draftStep++; draftOpts = [];
+    const id = draftOpts[i]; NETM.send({ t: 'cmd', c: { a: 'draft', id } }); Snd.card(); draftStep++; draftOpts = []; if (UI.draftHero) try { SIM.draftPick(UI.draftHero, id); } catch (e) {}
     $('draftCards').innerHTML = draftStep >= 3 ? '<p>✅ ¡Listo! Esperando a los demás jugadores…</p>' : '<p>…</p>';
     return;
   }
@@ -78,6 +78,8 @@ $('playBtn').onclick = () => { Snd.init(); start(); };
 $('againBtn').onclick = () => { if (NET.role) NETM.leave(); fbScore = 0; $('fbSend').textContent = 'Enviar opinión'; $('fbSend').disabled = false; $('fbText').value = ''; for (const x of $('fbFace').children) x.classList.remove('on'); $('end').classList.remove('show'); $('start').classList.add('show'); startDemo(); };
 $('resumeBtn').onclick = togglePause;
 $('restartBtn').onclick = () => { $('pause').classList.remove('show'); $('start').classList.add('show'); startDemo(); UI.paused = true; };
+$('shakeBtn').textContent = 'Temblor de pantalla: ' + (FEEL.strength ? 'sí' : 'no');
+$('shakeBtn').onclick = () => { FEEL.strength = FEEL.strength ? 0 : 1; try { localStorage.setItem('arenaCartas.temblor', String(FEEL.strength)); } catch (e) {} $('shakeBtn').textContent = 'Temblor de pantalla: ' + (FEEL.strength ? 'sí' : 'no'); };
 $('soundBtn').onclick = () => { Snd.on = !Snd.on; $('soundBtn').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); };
 startDemo();
 
@@ -119,8 +121,8 @@ function frame(now) {
     if (c) { R.cam.x += (c.x - R.cam.x) * 0.02; R.cam.z += (c.z - R.cam.z) * 0.02; }
   }
   if (waitT > 0) { waitT -= dt; if (waitT <= 0 && NET.drafting.size) NETM.autoDraftPending(); allDrafted(); }
-  uiTick(UI.paused && !NETM.isClient() ? 0 : dt); labTick(UI.me);
-  render(dt, UI);
+  uiTick(UI.paused && !NETM.isClient() ? 0 : dt, dt); labTick(UI.me);
+  render(dt * (UI.renderScale ?? 1), UI);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -162,14 +164,14 @@ NET.onMsg = (m) => {
   else if (m.t === 'start' && m.rejoin && NET.myHero === m.hero && G.started) { // volvimos a la misma partida: seguimos donde estábamos
     NET.rejoining = 0; keepAwake(); say('🔌 ¡Volviste a la partida!', 'good', 3); }
   else if (m.t === 'start') { // cliente
-    NET.rejoining = 0; keepAwake(); demo = false; newGame({ mode: m.mode, seed: m.seed }); G.ents.length = 0; G.byId.clear(); resetWorld(); resetUI();
+    NET.rejoining = 0; keepAwake(); demo = false; newGame({ mode: m.mode, seed: m.seed }); UI.draftHero = G.byId.get(m.hero) || null; G.ents.length = 0; G.byId.clear(); resetWorld(); resetUI();
     NET.myHero = m.hero; UI.me = null; G.started = true; G.over = false;
     $('lobby').classList.remove('show'); $('start').classList.remove('show'); draftStep = 0;
   }
   else if (m.t === 'draft') { draftStep = m.step; if (m.step >= 3) { $('draft').classList.remove('show'); draftStep = -1; return; } showDraft(m.options); }
   else if (m.t === 'snap') {
     const me = NETM.clientApply(m, { id: NET.myHero });
-    if (me && !UI.me) { UI.me = me; me.isMe = true; R.cam.x = me.x; R.cam.z = me.z; R.cam.zoom = UI.touch ? 1.15 : 1.25; R.revealAll = false; }
+    if (me && !UI.me) { UI.draftHero = null; UI.me = me; me.isMe = true; R.cam.x = me.x; R.cam.z = me.z; R.cam.zoom = UI.touch ? 1.15 : 1.25; R.revealAll = false; }
     if (draftStep >= 0 || $('draft').classList.contains('show')) { draftStep = -1; $('draft').classList.remove('show'); }
     if (UI.me) UI.paused = false;
   }
@@ -200,4 +202,4 @@ $('fbDownload').onclick = () => { if (TELE.run) TELE.run.feedbacks = NET.feedbac
 }
 window.__net = NETM;
 window.__sim = SIM;
-window.__arena = { G, UI, R, P, VERSION, start, setMode: (m) => { mode = m; }, draftPick, draftState: () => draftStep, toScreen, aiTick, stopDemo: () => { demo = false; }, setArch: (a) => { chosen = a; }, TELE };
+window.__arena = { G, UI, FEEL, feel, R, P, VERSION, start, setMode: (m) => { mode = m; }, draftPick, draftState: () => draftStep, toScreen, aiTick, stopDemo: () => { demo = false; }, setArch: (a) => { chosen = a; }, TELE };

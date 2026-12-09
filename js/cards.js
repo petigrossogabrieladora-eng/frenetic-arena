@@ -213,7 +213,7 @@ E('espejo', 'Espejo arcano', '🪞', ['eco', 'sombra_doble'], ['sombra'], 'Todas
 
 /* ---------------- Legendarias de equipo (el Coloso) ---------------- */
 C('bendicion_coloso', 'Bendición del Coloso', '🗿', 'legendaria', [], 'Equipo: +15 % de daño y +15 % de vida', { stats: { dmg: 0.15, hp: 0.15 } }, { boss: true });
-C('corona', 'Corona de la arena', '👑', 'legendaria', [], '+25 % de oro y experiencia, +10 % a todo', { goldMul: 0.25, xpMul: 0.25, stats: { dmg: 0.1, hp: 0.1, as: 0.1 } }, { boss: true });
+C('corona', 'Corona de la arena', '👑', 'legendaria', [], '+25 % de oro y experiencia, +15 % de daño y vida, +10 % de velocidad de ataque', { goldMul: 0.25, xpMul: 0.25, stats: { dmg: 0.15, hp: 0.15, as: 0.1 } }, { boss: true });
 C('furia_coloso', 'Furia del Coloso', '💢', 'legendaria', [], '+30 % de daño a torres y súbditos, +10 % de velocidad', { structDmg: 0.3, stats: { ms: 0.1 } }, { boss: true });
 C('vision', 'Ojo que todo ve', '👁', 'legendaria', [], '+20 % de recarga y crítico', { stats: { cdr: 0.2, crit: 0.2 } }, { boss: true });
 
