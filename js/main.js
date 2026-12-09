@@ -12,7 +12,7 @@ import * as NETM from './net.js';
 import qrcode from '../lib/qrcode.mjs';
 const { NET } = NETM;
 
-export const VERSION = 'A-008';
+export const VERSION = 'A-009';
 const $ = (id) => document.getElementById(id);
 let acc = 0, last = performance.now(), chosen = 'guerrero', diff = 'normal', demo = true, mode = 'creacion', draftStep = -1, draftOpts = [];
 const STEP = 1 / 30;
@@ -59,6 +59,7 @@ function allDrafted() { if (draftStep < 0 && NETM.isHost() && $('draft').classLi
 $('draftCards').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) draftPick(+c.dataset.i); });
 addEventListener('keydown', (e) => { if (draftStep >= 0 && /^Digit[123]$/.test(e.code)) { e.stopImmediatePropagation(); draftPick(+e.code.slice(-1) - 1); } }, true);
 function start(online = null) {
+  keepAwake(); phoneScreen();
   Object.assign(P, DIFF[diff]);
   if (online) mode = 'creacion';
   const seed = (Math.random() * 1e9) | 0;
@@ -80,16 +81,39 @@ $('restartBtn').onclick = () => { $('pause').classList.remove('show'); $('start'
 $('soundBtn').onclick = () => { Snd.on = !Snd.on; $('soundBtn').textContent = 'Sonido: ' + (Snd.on ? 'sí' : 'no'); };
 startDemo();
 
+
+function simulate(dt) {
+  acc += dt * P.gameSpeed; let n = 0;
+  while (acc >= STEP && n++ < 10) { step(STEP); for (const h of heroes()) if (!h.isPlayer) aiTick(h, STEP); acc -= STEP; }
+  if (n >= 10) acc = 0;
+  NETM.hostTick(dt);
+}
+/* ---------------- Celular y navegador ---------------- */
+// Si el anfitrión cambia de pestaña o de app, el navegador frena el dibujo a 1 cuadro por segundo.
+// Un temporizador en un Worker sigue marcando el ritmo y la partida no se frena para los amigos.
+let bgLast = 0;
+try {
+  const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], { type: 'text/javascript' })));
+  wk.onmessage = () => { const now = performance.now(), dt = Math.min(0.1, (now - (bgLast || now)) / 1000); bgLast = now;
+    if ((document.hidden || now - last > 250) && NETM.isHost() && G.started && !G.over && !UI.paused && UI.me) { simulate(dt); G.events.length = 0; } };
+} catch (e) {}
+// Pantalla siempre encendida mientras jugás (si el navegador lo permite)
+let wake = null;
+async function keepAwake() { try { if (navigator.wakeLock && !wake && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (!NET.role && UI.me && !UI.paused && !G.over && draftStep < 0) togglePause(); } // contra bots: se pausa sola
+  else if (UI.me && !G.over) keepAwake();
+});
+// Celular: pantalla completa y horizontal al empezar
+async function phoneScreen() { if (!UI.touch) return; try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {} try { await screen.orientation.lock('landscape'); } catch (e) {} }
+// Si la placa de video se reinicia, avisamos y three.js recupera los gráficos
+$('game').addEventListener('webglcontextlost', () => say('⚠ Se reinició la placa de video: recuperando los gráficos…', 'bad', 4));
+$('game').addEventListener('webglcontextrestored', () => say('✅ Gráficos recuperados', 'good', 2));
+
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (NETM.isClient()) { if (UI.me) { NETM.clientSmooth(dt); handleEvents(); } }
-  else if (!UI.paused && UI.me) {
-    acc += dt * P.gameSpeed; let n = 0;
-    while (acc >= STEP && n++ < 10) { step(STEP); for (const h of heroes()) if (!h.isPlayer) aiTick(h, STEP); acc -= STEP; }
-    if (n >= 10) acc = 0;
-    NETM.hostTick(dt);
-    handleEvents();
-  } else if (NETM.isHost() && G.started && G.over) { NETM.hostTick(dt); } else if (demo && $('start').classList.contains('show')) {
+  else if (!UI.paused && UI.me) { simulate(dt); handleEvents(); } else if (NETM.isHost() && G.started && G.over) { NETM.hostTick(dt); } else if (demo && $('start').classList.contains('show')) {
     step(STEP); for (const h of heroes()) aiTick(h, STEP); G.events.length = 0; if (G.over) startDemo();
     const hs = heroes().filter(h => !h.dead); const c = hs.length ? hs[Math.floor(now / 6000) % hs.length] : null;
     if (c) { R.cam.x += (c.x - R.cam.x) * 0.02; R.cam.z += (c.z - R.cam.z) * 0.02; }
@@ -122,7 +146,7 @@ async function showQR(code) {
 $('lobCopy').onclick = async () => { try { await navigator.clipboard.writeText($('lobLink').value); $('lobCopy').textContent = '¡Copiado!'; } catch (e) { $('lobLink').select(); } };
 $('lobCreate').onclick = () => { Snd.init(); const code = NETM.newCode(); NETM.hostRoom(code, myName()); $('lobCode').textContent = code; $('lobMain').style.display = 'none'; $('lobHost').style.display = ''; lobbyList(NETM.lobbyPlayers()); showQR(code); };
 $('lobJoin').onclick = () => { $('lobMain').style.display = 'none'; $('lobJoinBox').style.display = ''; };
-$('lobGo').onclick = () => { Snd.init(); const code = ($('lobCodeIn').value || '').trim().toUpperCase(); if (!code) return lob('Escribí el código de la sala', true); NETM.joinRoom(code, myName()); };
+$('lobGo').onclick = () => { Snd.init(); phoneScreen(); const code = ($('lobCodeIn').value || '').trim().toUpperCase(); if (!code) return lob('Escribí el código de la sala', true); NETM.joinRoom(code, myName()); };
 $('lobMixed').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; mixed = b.dataset.x === '1'; for (const x of $('lobMixed').children) x.classList.toggle('on', x === b); };
 $('lobStart').onclick = () => { start({ mixed }); };
 NET.onMsg = (m) => {
@@ -130,9 +154,15 @@ NET.onMsg = (m) => {
   else if (m.t === 'left') say(`👋 ${m.name} se desconectó (su personaje sigue como bot)`, 'bad', 4);
   else if (m.t === 'drafted') allDrafted();
   else if (m.t === 'fb') { $('fbCount').textContent = `Opiniones recibidas: ${m.n}`; }
-  else if (m.t === 'bye') { say('⚠ ' + m.msg, 'bad', 6); lob(m.msg, true); if (UI.me) { UI.paused = true; } }
+  else if (m.t === 'bye') { NET.rejoining = 0; say('⚠ ' + m.msg, 'bad', 6); lob(m.msg, true); if (UI.me) { UI.paused = true; } }
+  else if (m.t === 'back') say(`🔌 ${m.name} volvió a la partida`, 'good', 3);
+  else if (m.t === 'lost') { // se cortó: reintentamos solos cada 3 s
+    UI.paused = true; say(`📡 Se cortó la conexión. Reconectando… (intento ${(NET.rejoining || 0) + 1} de 10)`, 'bad', 3.2);
+    setTimeout(() => NETM.rejoin(() => { say('⚠ No pude volver a conectar con el anfitrión', 'bad', 6); lob('No pude volver a conectar con el anfitrión', true); }), 3000); }
+  else if (m.t === 'start' && m.rejoin && NET.myHero === m.hero && G.started) { // volvimos a la misma partida: seguimos donde estábamos
+    NET.rejoining = 0; keepAwake(); say('🔌 ¡Volviste a la partida!', 'good', 3); }
   else if (m.t === 'start') { // cliente
-    demo = false; newGame({ mode: m.mode, seed: m.seed }); G.ents.length = 0; G.byId.clear(); resetWorld(); resetUI();
+    NET.rejoining = 0; keepAwake(); demo = false; newGame({ mode: m.mode, seed: m.seed }); G.ents.length = 0; G.byId.clear(); resetWorld(); resetUI();
     NET.myHero = m.hero; UI.me = null; G.started = true; G.over = false;
     $('lobby').classList.remove('show'); $('start').classList.remove('show'); draftStep = 0;
   }

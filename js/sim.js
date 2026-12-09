@@ -55,7 +55,7 @@ function blocked(x, z, r) {
 /* ---------------- Entidades ---------------- */
 function add(e) { e.id = G.nextId++; e.dead = false; e.statuses = {}; e.shield = 0; e.shieldT = 0; e.hitFlash = 0; e.hitBy = {}; e.vx = 0; e.vz = 0; e.face = e.team ? Math.PI : 0; G.ents.push(e); G.byId.set(e.id, e); return e; }
 export function newGame(opts = {}) {
-  seed = opts.seed || ((Math.random() * 1e9) | 0) || 1;
+  seed = opts.seed || ((Math.random() * 1e9) | 0) || 1; G.seed = seed;
   Object.assign(G, { time: 0, nextId: 1, over: false, winner: -1, waveT: 6, waveN: 0, bossT: P.bossAt, sudden: false });
   G.ents.length = 0; G.byId.clear(); G.shots.length = 0; G.zones.length = 0; G.delayed.length = 0; G.events.length = 0;
   G.teams = [0, 1].map(t => ({ team: t, kills: 0, towers: 0, push: 0, sierpe: 0 }));

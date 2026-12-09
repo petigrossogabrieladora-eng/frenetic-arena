@@ -11,6 +11,9 @@ const WORDS = ['TIGRE', 'PUMA', 'COLOSO', 'SIERPE', 'RAYO', 'FUEGO', 'HIELO', 'L
 export const newCode = () => WORDS[(Math.random() * WORDS.length) | 0] + (10 + ((Math.random() * 89) | 0));
 const pid = (code) => 'arenacartas-' + code.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const status = (t, bad) => NET.onStatus && NET.onStatus(t, bad);
+// identificador de este dispositivo: sirve para volver a entrar a la partida si se corta la conexión
+NET.token = (() => { let t = ''; try { t = localStorage.getItem('arenaCartas.token') || ''; } catch (e) {} if (!t) { t = Math.random().toString(36).slice(2, 12); try { localStorage.setItem('arenaCartas.token', t); } catch (e) {} } return t; })();
+NET.lost = new Map();
 
 /* ---------------- Transporte ---------------- */
 function localHost(code, onConn) {
@@ -28,7 +31,7 @@ export function hostRoom(code, name) {
   NET.role = 'host'; NET.code = code; NET.name = name; NET.peers.clear();
   const onConn = (c) => {
     c.on('data', (d) => hostData(c, d));
-    c.on('close', () => { const p = NET.peers.get(c.peer); NET.peers.delete(c.peer); if (p) { if (p.hero) { const h = G.byId.get(p.hero); if (h) { h.isPlayer = false; h.remote = null; } } NET.onMsg && NET.onMsg({ t: 'left', name: p.name }); lobbyBroadcast(); } });
+    c.on('close', () => { const p = NET.peers.get(c.peer); NET.peers.delete(c.peer); if (p) { if (p.hero) { const h = G.byId.get(p.hero); if (h) { h.isPlayer = false; h.remote = null; } if (G.started && !G.over && p.token) NET.lost.set(p.token, { hero: p.hero, name: p.name }); } NET.onMsg && NET.onMsg({ t: 'left', name: p.name }); lobbyBroadcast(); } });
   };
   if (LOCAL) { NET.tr = localHost(code, onConn); status('Sala abierta (modo prueba local)'); return; }
   if (!window.Peer) { status('No se cargó la librería de conexión', true); return; }
@@ -39,15 +42,22 @@ export function hostRoom(code, name) {
 }
 export function joinRoom(code, name) {
   NET.role = 'client'; NET.code = code; NET.name = name;
-  const wire = (c) => { NET.conn = c; c.on('open', () => { c.send({ t: 'hello', name }); status('Conectado. Esperando que el anfitrión empiece…'); }); c.on('data', (d) => NET.onMsg && NET.onMsg(d)); c.on('close', () => NET.onMsg && NET.onMsg({ t: 'bye', msg: 'Se cortó la conexión con el anfitrión' })); };
+  const wire = (c) => { NET.conn = c; NET.gotBye = false; c.on('open', () => { c.send({ t: 'hello', name, token: NET.token }); status(NET.rejoining ? 'Reconectado, volviendo a la partida…' : 'Conectado. Esperando que el anfitrión empiece…'); }); c.on('data', (d) => { if (d.t === 'bye') NET.gotBye = true; NET.onMsg && NET.onMsg(d); }); c.on('close', () => { if (NET.conn !== c || NET.leaving) return; NET.onMsg && NET.onMsg(NET.gotBye || !G.started ? { t: 'bye', msg: 'Se cortó la conexión con el anfitrión' } : { t: 'lost' }); }); };
   if (LOCAL) { wire(localJoin(code)); return; }
   if (!window.Peer) { status('No se cargó la librería de conexión', true); return; }
   const peer = new window.Peer(peerOpts()); NET.tr = peer;
   peer.on('open', () => { status('Buscando la sala…'); const c = peer.connect(pid(code), { reliable: true, serialization: 'json' }); wire(c); setTimeout(() => { if (!c.open) status('No encuentro la sala. Revisá el código o que el anfitrión siga conectado.', true); }, 9000); });
   peer.on('error', (e) => status(e.type === 'peer-unavailable' ? 'No existe una sala con ese código' : 'Error de conexión: ' + (e.type || e.message), true));
 }
-export function leave() { try { if (NET.role === 'client' && NET.conn) NET.conn.close(); if (NET.tr && NET.tr.destroy) NET.tr.destroy(); } catch (e) {} NET.role = null; NET.peers.clear(); NET.conn = null; }
-const sendTo = (c, d) => { try { if (c.open !== false) c.send(d); } catch (e) {} };
+// reintentar la conexión con la misma sala (hasta ~30 s)
+export function rejoin(onFail) {
+  if (NET.role !== 'client') return; NET.rejoining = (NET.rejoining || 0) + 1;
+  if (NET.rejoining > 10) { NET.rejoining = 0; onFail && onFail(); return; }
+  try { if (NET.tr && NET.tr.destroy) NET.tr.destroy(); } catch (e) {}
+  joinRoom(NET.code, NET.name);
+}
+export function leave() { NET.leaving = true; setTimeout(() => { NET.leaving = false; }, 500); try { if (NET.role === 'client' && NET.conn) NET.conn.close(); if (NET.tr && NET.tr.destroy) NET.tr.destroy(); } catch (e) {} NET.role = null; NET.peers.clear(); NET.conn = null; }
+const sendTo = (c, d) => { try { if (c.open !== false) { c.send(d); if (d.t === 'snap') { NET.bytes = (NET.bytes || 0) + JSON.stringify(d).length; NET.snaps = (NET.snaps || 0) + 1; } } } catch (e) {} };
 export const isClient = () => NET.role === 'client';
 export const isHost = () => NET.role === 'host';
 
@@ -55,7 +65,10 @@ export const isHost = () => NET.role === 'host';
 export function lobbyPlayers() { return [{ name: NET.name + ' (anfitrión)' }, ...[...NET.peers.values()].map(p => ({ name: p.name }))]; }
 function lobbyBroadcast() { const list = lobbyPlayers(); for (const p of NET.peers.values()) sendTo(p.c, { t: 'lobby', players: list }); NET.onMsg && NET.onMsg({ t: 'lobby', players: list }); }
 function hostData(c, d) {
-  if (d.t === 'hello') { if (NET.peers.size >= 9 || G.started) { sendTo(c, { t: 'bye', msg: G.started ? 'La partida ya empezó' : 'La sala está llena' }); return; } NET.peers.set(c.peer, { c, name: String(d.name || 'Amigo').slice(0, 16), hero: null }); lobbyBroadcast(); return; }
+  if (d.t === 'hello' && G.started && d.token && NET.lost.has(d.token)) { // vuelve un amigo que se había caído
+    const L = NET.lost.get(d.token); NET.lost.delete(d.token); const h = G.byId.get(L.hero);
+    if (h && !G.over) { h.isPlayer = true; h.remote = c.peer; NET.peers.set(c.peer, { c, name: L.name, hero: h.id, token: d.token }); sendTo(c, { t: 'start', mode: G.mode, seed: G.seed, hero: h.id, rejoin: 1 }); NET.snapN = 0; NET.onMsg && NET.onMsg({ t: 'back', name: L.name }); lobbyBroadcast(); return; } }
+  if (d.t === 'hello') { if (NET.peers.size >= 9 || G.started) { sendTo(c, { t: 'bye', msg: G.started ? 'La partida ya empezó' : 'La sala está llena' }); return; } NET.peers.set(c.peer, { c, name: String(d.name || 'Amigo').slice(0, 16), hero: null, token: d.token || '' }); lobbyBroadcast(); return; }
   const p = NET.peers.get(c.peer); if (!p) return;
   if (d.t === 'fb') { NET.feedbacks.push({ name: p.name, ...d.fb }); NET.onMsg && NET.onMsg({ t: 'fb', n: NET.feedbacks.length }); return; }
   if (d.t !== 'cmd' || !p.hero) return;
@@ -86,6 +99,7 @@ export function assignHeroes(meHero, mixed) {
   meHero.pname = NET.name;
 }
 export function startClients(mode, seed, withDraft) {
+  NET.lastEnt = new Map(); NET.snapN = 0;
   for (const p of NET.peers.values()) {
     if (!p.hero) continue; sendTo(p.c, { t: 'start', mode, seed, hero: p.hero });
     const h = G.byId.get(p.hero);
@@ -117,8 +131,13 @@ export function hostTick(dt) {
   NET.evBuf.push(...G.events.filter(ev => ev.type !== 'death' || ev.kind !== 'minion' || Math.random() < 0.5));
   NET.snapT -= dt; if (NET.snapT > 0) return; NET.snapT = 0.1; NET.snapN++;
   const full = NET.snapN % 10 === 1;
+  // solo mandamos lo que cambió desde la última vez; cada 1 s va todo completo
+  const E = [], seen = new Set(), last = NET.lastEnt || (NET.lastEnt = new Map());
+  for (const e of G.ents) { if (e.dead && e.kind !== 'hero') continue; const a = entSnap(e, full), k = JSON.stringify(a), kx = JSON.stringify(a[9]); seen.add(e.id);
+    const prev = last.get(e.id); if (full || !prev || prev.k !== k) { if (!full && prev && prev.kx === kx) a.length = 9; E.push(a); } last.set(e.id, { k, kx }); } // sin cambios en los datos extra: no se repiten
+  const R = []; for (const id of last.keys()) if (!seen.has(id)) { R.push(id); last.delete(id); }
   const base = { t: 'snap', time: r1(G.time), sudden: G.sudden ? 1 : 0, over: G.over ? 1 : 0, win: G.winner, teams: G.teams.map(t => [t.kills, t.towers, Math.ceil(t.push), t.sierpe]), W: [G.warned.boss ? 1 : 0, G.warned.sierpe ? 1 : 0],
-    E: G.ents.filter(e => !(e.dead && e.kind !== 'hero')).map(e => entSnap(e, full)),
+    E, R, d: full ? 0 : 1,
     S: G.shots.slice(0, 120).map(s => [r1(s.x), r1(s.z), s.tower ? 2 : s.homing ? 1 : 0, s.width || 0.6, s.tags && s.tags[0] || '']),
     Z: G.zones.slice(0, 60).map(z => [r1(z.x), r1(z.z), r1(z.r), z.team, z.trap ? 1 : 0, z.tags && z.tags[0] || '']),
     W: (G.walls || []).map(w => [r1(w.x1), r1(w.z1), r1(w.x2), r1(w.z2), r1(w.t), w.tags && w.tags[0] || '']),
@@ -132,11 +151,12 @@ export function clientApply(m, me) {
   G.time = m.time; G.sudden = !!m.sudden; G.teams = m.teams.map((t, i) => ({ team: i, kills: t[0], towers: t[1], push: t[2] || 0, sierpe: t[3] || 0 })); if (m.W) G.warned = { boss: !!m.W[0], sierpe: !!m.W[1] };
   const seen = new Set(), list = [];
   for (const a of m.E) {
-    const [id, kc, team, x, z, face, hp, maxHp, shield, x2 = {}] = a; seen.add(id);
+    const [id, kc, team, x, z, face, hp, maxHp, shield] = a, hasX = a.length > 9, x2 = a[9] || {}; seen.add(id);
     let e = G.byId.get(id);
     if (!e) { e = { id, kind: KN[kc], team, x, z, tx: x, tz: z, vx: 0, vz: 0, face, statuses: {}, hitFlash: 0, anim: 0, atkAnim: 0, cards: [], tagN: {} }; G.byId.set(id, e); }
     if (e.hp > hp + 1) e.hitFlash = 1;
     Object.assign(e, { team, tx: x, tz: z, face, hp, maxHp, shield });
+    if (!hasX) { list.push(e); continue; }
     e.statuses = {}; for (const s of x2.st || []) e.statuses[s] = { t: 1 };
     if (e.kind === 'hero') { Object.assign(e, { level: x2.lv, dead: !!x2.d, respawnT: x2.rt, invisT: x2.inv ? 1 : 0, untargetable: !!x2.un, arch: x2.ar, form: x2.fo, tagN: x2.tg || {}, kills: x2.k, deaths: x2.dd, assists: x2.as, pname: x2.n, human: !!x2.h, cs: x2.cs, radius: 0.6 }); if (x2.c) e.cards = x2.c; }
     else if (e.kind === 'minion') { e.type = x2.ty; e.summon = !!x2.sm; e.radius = (MINIONS[e.type] || {}).radius || 0.45; }
@@ -145,8 +165,8 @@ export function clientApply(m, me) {
     else if (e.kind === 'neutral') { e.boss = !!x2.b; e.sierpe = !!x2.sp; e.tag = x2.tg; e.radius = e.boss ? 1.8 : e.sierpe ? 1.4 : 0.7; }
     list.push(e);
   }
-  for (const [id] of G.byId) if (!seen.has(id)) G.byId.delete(id);
-  G.ents.length = 0; G.ents.push(...list);
+  if (m.d) { for (const id of m.R || []) G.byId.delete(id); G.ents.length = 0; for (const e of G.byId.values()) if (e.kind) G.ents.push(e); }
+  else { for (const [id] of G.byId) if (!seen.has(id)) G.byId.delete(id); G.ents.length = 0; G.ents.push(...list); }
   G.shots = m.S.map(s => ({ x: s[0], z: s[1], tower: s[2] === 2, homing: s[2] === 1 ? 1 : 0, width: s[3], tags: s[4] ? [s[4]] : [] }));
   G.zones = m.Z.map(z => ({ x: z[0], z: z[1], r: z[2], team: z[3], trap: !!z[4], tags: z[5] ? [z[5]] : [] }));
   G.walls = m.W.map(w => ({ x1: w[0], z1: w[1], x2: w[2], z2: w[3], t: w[4], tags: w[5] ? [w[5]] : [] }));

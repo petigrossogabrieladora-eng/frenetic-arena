@@ -256,6 +256,7 @@ function endScreen(win) {
 const joy = { on: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0 };
 let aimKey = null;
 export function initInput(hooks) {
+  PAD.hooks = hooks;
   const cv = $('game');
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { UI.mouse.x = e.clientX; UI.mouse.y = e.clientY; updateAimPreview(); } });
@@ -318,10 +319,56 @@ export function initInput(hooks) {
   $('menuBtn').onclick = () => hooks.menu();
   $('mini').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!UI.me || UI.paused) return; const [x, z] = miniToWorld(e); ACT.move(UI.me, x, z); addFx('ring', { x, z, r: 1, color: 0x4ade80, life: 0.4 }); });
 }
+
+/* ---------------- Joystick (Gamepad API) ----------------
+   Stick izq: mover · Stick der: apuntar · X/Y/B/RB: Q/W/E/R (mantener + stick der = apuntar; soltar = lanzar)
+   A: atacar al más cercano · LT: frenar · RT: ofrenda · LB: mostrar/ocultar cartas
+   Cruceta ←↑→: elegir carta 1/2/3 · ↓: cambiar cartas · Start: menú · Select: mazo */
+const PAD = { on: false, prev: [], moving: false, hold: null, hooks: null };
+const DEAD = 0.25, PADMAP = { 2: 'Q', 3: 'W', 1: 'E', 5: 'R' };
+export const padState = () => ({ on: PAD.on, moving: PAD.moving, hold: PAD.hold });
+addEventListener('gamepadconnected', (e) => { PAD.on = true; document.body.classList.add('pad'); say(`🎮 Joystick conectado: stick izquierdo para moverte, X Y B RB para Q W E R, A para atacar, cruceta para elegir cartas`, 'good', 5); });
+addEventListener('gamepaddisconnected', () => { PAD.on = [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(Boolean); if (!PAD.on) document.body.classList.remove('pad'); say('🎮 Joystick desconectado', '', 2); });
+function padTick() {
+  if (!navigator.getGamepads) return;
+  const gp = [...navigator.getGamepads()].find(g => g && g.connected); if (!gp) return;
+  const btn = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+  const down = (i) => btn(i) && !PAD.prev[i];
+  const up = (i) => !btn(i) && PAD.prev[i];
+  const ax = (i) => { const v = gp.axes[i] || 0; return Math.abs(v) < DEAD ? 0 : v; };
+  if (down(9) && PAD.hooks) PAD.hooks.menu();
+  const me = UI.me, live = me && !UI.paused;
+  // armado inicial y pantallas: la cruceta elige igual que las teclas 1 2 3; A toca el botón principal visible
+  if ($('draft') && $('draft').classList.contains('show')) { [[14, 'Digit1'], [12, 'Digit2'], [15, 'Digit3']].forEach(([b, code]) => { if (down(b)) dispatchEvent(new KeyboardEvent('keydown', { code })); }); }
+  else if (down(0) && (!me || UI.paused)) { const b = ['playBtn', 'resumeBtn', 'againBtn'].map(id => $(id)).find(el => el && el.offsetParent); if (b) b.click(); }
+  if (live) {
+    // mover
+    const lx = ax(0), ly = ax(1), l = Math.hypot(lx, ly);
+    if (l > 0) { const k = Math.min(1, l) / l; ACT.joy(me, lx * k, ly * k); PAD.moving = true; UI.joyOn = true; }
+    else if (PAD.moving) { PAD.moving = false; UI.joyOn = false; ACT.stop(me); }
+    // apuntar con el stick derecho mientras se mantiene una habilidad
+    const rx = ax(2), ry = ax(3), rl = Math.min(1, Math.hypot(rx, ry));
+    for (const b in PADMAP) {
+      const k = PADMAP[b];
+      if (down(+b)) PAD.hold = k;
+      if (PAD.hold === k) { const ai = aimInfo(k); if (ai && rl > 0) { const ang = Math.atan2(rx, ry); UI.aim = { ...ai, x: ai.self ? me.x : me.x + Math.sin(ang) * ai.range * rl, z: ai.self ? me.z : me.z + Math.cos(ang) * ai.range * rl }; } else UI.aim = null; }
+      if (up(+b) && PAD.hold === k) { PAD.hold = null; if (UI.aim) castAt(k, UI.aim.x, UI.aim.z); else { const [x, z, t] = autoAim(k); castAt(k, x, z, t); } UI.aim = null; }
+    }
+    if (down(0)) { const hs = heroes().filter(x => x.team !== me.team && !x.dead && x.invisT <= 0 && dist(x, me) < me.range + 5).sort((a, b) => a.hp - b.hp); const t = hs[0] || autoTarget(me, me.range + 6); if (t) ACT.attack(me, t); }
+    if (down(6)) ACT.stop(me);
+    if (down(7) && !ACT.offer(me)) { say('La ofrenda se compra en tu fuente', '', 1.5); Snd.no(); }
+    if (down(4)) $('cards').classList.toggle('min');
+    if (down(14)) pickCard(0); if (down(12)) pickCard(1); if (down(15)) pickCard(2);
+    if (down(13)) { if (ACT.reroll(me)) { cardKey = ''; Snd.card(); } else Snd.no(); }
+    if (down(8)) toggleDeck();
+  }
+  PAD.prev = gp.buttons.map((_, i) => btn(i));
+}
 function toggleDeck() { hideTip(); $('deck').classList.toggle('show'); refreshDeck(); }
 function updateAimPreview() { if (!aimKey || !UI.me) return; const ai = aimInfo(aimKey); const g = toGround(UI.mouse.x, UI.mouse.y); if (ai && g) UI.aim = { ...ai, x: ai.self ? UI.me.x : g[0], z: ai.self ? UI.me.z : g[1] }; }
 
 export function uiTick(dt) {
+  padTick();
   if (UI.me) {
     const h = UI.me, tgt = h.dead ? FOUNTAIN[h.team] : h;
     R.cam.x += (tgt.x - R.cam.x) * Math.min(1, dt * 6); R.cam.z += (tgt.z + 2 - R.cam.z) * Math.min(1, dt * 6); R.cam.x = Math.max(-W + 13, Math.min(W - 13, R.cam.x)); R.cam.z = Math.max(-H + 6, Math.min(H - 9, R.cam.z));
